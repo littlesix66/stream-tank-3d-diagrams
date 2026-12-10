@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鱼缸水体氢离子 (H⁺) 动态平衡与“跌酸”机理全景图</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.app-dark {
+      background-color: #070a0f;
+      color: #e2e8f0;
+    }
+
+    body.app-light {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .canvas-shell {
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-visible {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="app-dark min-h-screen flex flex-col items-center px-3 py-4 sm:px-5 sm:py-5 antialiased selection:bg-rose-500/30">
+
+  <!-- Top Control Toolbar -->
+  <header id="toolbar-bar"
+          class="w-full max-w-[1560px] mb-3 flex flex-col gap-2.5 px-3.5 py-3 rounded-xl border transition-colors duration-200"
+          style="background-color: #0f1520; border-color: #1e293b;">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]"></span>
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.75)]"></span>
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"></span>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight">
+          鱼缸水体 H⁺ 动态平衡与“跌酸”机理全景图
+          <span class="hidden lg:inline font-normal text-xs ml-1.5 opacity-65">三层零交叉布局 · 产酸来源 / KH 缓冲防火墙 / 耗酸产碱出路</span>
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Theme Toggle -->
+        <button id="btn-theme" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-all cursor-pointer active:scale-[0.98]">
+          <svg id="icon-theme" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span id="label-theme">纯白论文风 (Light)</span>
+        </button>
+
+        <!-- KH Ledger Badges Toggle -->
+        <button id="btn-badges" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-all cursor-pointer active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+          </svg>
+          <span id="label-badges">隐藏 KH 账本角标</span>
+        </button>
+
+        <!-- Export 3x PNG -->
+        <button id="btn-export-png" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-600 hover:bg-amber-500 text-white border border-amber-500/60 shadow-sm transition-all cursor-pointer active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>导出 3× 超清 PNG</span>
+        </button>
+
+        <!-- Export SVG -->
+        <button id="btn-export-svg" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-500/60 shadow-sm transition-all cursor-pointer active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 18 15 15"></polyline>
+          </svg>
+          <span>导出 SVG 矢量图</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pathway Focus Filter Row -->
+    <div class="flex flex-wrap items-center gap-2 pt-2 border-t" id="filter-row-border" style="border-color: #1e293b;">
+      <span class="text-xs font-medium opacity-70 mr-1">路径聚焦：</span>
+      <button type="button" data-focus="all" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        全景视图
+      </button>
+      <button type="button" data-focus="sources" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        仅看产酸来源
+      </button>
+      <button type="button" data-focus="vc" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        聚焦 VC 跌酸
+      </button>
+      <button type="button" data-focus="buffer" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        仅看 KH 缓冲与跌酸
+      </button>
+      <button type="button" data-focus="sinks" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        仅看耗酸 / 产 OH⁻ 出路
+      </button>
+    </div>
+  </header>
+
+  <!-- Main SVG Flowchart Canvas -->
+  <main id="canvas-shell"
+        class="canvas-shell w-full max-w-[1560px] rounded-2xl border overflow-hidden shadow-2xl"
+        style="background-color: #0d1117; border-color: #1e293b;">
+    <div class="w-full overflow-x-auto">
+      <svg id="flowchart-svg"
+           class="theme-dark w-full h-auto block select-none"
+           viewBox="0 0 1560 980"
+           xmlns="http://www.w3.org/2000/svg"
+           role="img"
+           aria-label="鱼缸水体氢离子 (H⁺) 动态平衡与跌酸机理全景图">
+
+        <style id="svg-styles">
+          svg {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+          }
+
+          /* Smooth Focus Dimming */
+          .focusable {
+            transition: opacity 0.25s ease;
+          }
+          svg.focus-sources .dim-on-sources { opacity: 0.14; }
+          svg.focus-buffer .dim-on-buffer { opacity: 0.14; }
+          svg.focus-sinks .dim-on-sinks { opacity: 0.14; }
+          svg.focus-vc .dim-on-vc { opacity: 0.14; }
+
+          /* Interactive Node Hover & Selection */
+          .interactive-item {
+            cursor: pointer;
+            transition: opacity 0.18s ease;
+          }
+          .interactive-item .node-box {
+            transition: stroke-width 0.18s ease, fill 0.2s ease, stroke 0.2s ease;
+          }
+          .interactive-item:hover .node-box,
+          .interactive-item.is-selected .node-box {
+            stroke-width: 2.8;
+          }
+          .selection-ring {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+          }
+          .interactive-item.is-selected .selection-ring {
+            opacity: 1;
+          }
+
+          /* Toggleable KH Ledger Badges */
+          svg.hide-badges .kh-badge {
+            display: none;
+          }
+
+          /* =========================================================
+             DARK ACADEMIC THEME (深色学术风)
+             ========================================================= */
+          .theme-dark .canvas-bg { fill: #0d1117; }
+          .theme-dark .grid-overlay { opacity: 1; }
+          .theme-dark .main-title { fill: #f8fafc; }
+          .theme-dark .sub-title { fill: #94a3b8; }
+          .theme-dark .sub-src { fill: #fb7185; }
+          .theme-dark .sub-hub { fill: #c084fc; }
+          .theme-dark .sub-snk { fill: #34d399; }
+
+          /* Zone Panels */
+          .theme-dark .panel-src { fill: #191218; stroke: #f43f5e; stroke-opacity: 0.48; }
+          .theme-dark .panel-hub { fill: #121426; stroke: #8b5cf6; stroke-opacity: 0.52; }
+          .theme-dark .panel-snk { fill: #0d1a19; stroke: #10b981; stroke-opacity: 0.48; }
+
+          .theme-dark .tag-src-bg { fill: #3b121c; stroke: #f43f5e; stroke-opacity: 0.75; }
+          .theme-dark .tag-src-text { fill: #fda4af; }
+          .theme-dark .tag-hub-bg { fill: #251a47; stroke: #a78bfa; stroke-opacity: 0.75; }
+          .theme-dark .tag-hub-text { fill: #ddd6fe; }
+          .theme-dark .tag-snk-bg { fill: #063025; stroke: #10b981; stroke-opacity: 0.75; }
+          .theme-dark .tag-snk-text { fill: #6ee7b7; }
+          .theme-dark .zone-desc { fill: #cbd5e1; }
+
+          /* Tier 1 Cards */
+          .theme-dark .node-src { fill: #22161d; stroke: #fb7185; }
+          .theme-dark .node-vc { fill: #2c131b; stroke: #f59e0b; }
+          .theme-dark .node-co2 { fill: #141f2a; stroke: #38bdf8; }
+          .theme-dark .card-title-src { fill: #ffe4e6; }
+          .theme-dark .card-title-vc { fill: #fef3c7; }
+          .theme-dark .card-title-co2 { fill: #e0f2fe; }
+          .theme-dark .card-eq-src { fill: #fda4af; }
+          .theme-dark .card-eq-vc { fill: #fcd34d; }
+          .theme-dark .card-eq-co2 { fill: #7dd3fc; }
+          .theme-dark .card-body { fill: #cbd5e1; }
+          .theme-dark .card-muted { fill: #94a3b8; }
+
+          /* Tier 2 Cards */
+          .theme-dark .node-m1 { fill: #1d1530; stroke: #c084fc; }
+          .theme-dark .node-m2 { fill: #112238; stroke: #38bdf8; }
+          .theme-dark .node-m3 { fill: #2d1216; stroke: #f97316; }
+          .theme-dark .card-title-m1 { fill: #f3e8ff; }
+          .theme-dark .card-title-m2 { fill: #e0f2fe; }
+          .theme-dark .card-title-m3 { fill: #ffedd5; }
+          .theme-dark .card-eq-m1 { fill: #d8b4fe; }
+          .theme-dark .card-eq-m2 { fill: #7dd3fc; }
+          .theme-dark .card-eq-m3 { fill: #fdba74; }
+
+          /* Tier 3 Cards */
+          .theme-dark .node-snk { fill: #0f2421; stroke: #34d399; }
+          .theme-dark .node-snk-air { fill: #0f202c; stroke: #22d3ee; }
+          .theme-dark .card-title-snk { fill: #d1fae5; }
+          .theme-dark .card-title-air { fill: #cffafe; }
+          .theme-dark .card-eq-snk { fill: #6ee7b7; }
+          .theme-dark .card-eq-air { fill: #67e8f9; }
+
+          /* Lines & Pills */
+          .theme-dark .bus-acid { stroke: #f43f5e; }
+          .theme-dark .bus-co2 { stroke: #38bdf8; }
+          .theme-dark .bus-hub { stroke: #a78bfa; }
+          .theme-dark .bus-crash { stroke: #f97316; }
+          .theme-dark .bus-alk { stroke: #10b981; }
+          .theme-dark .bus-air { stroke: #22d3ee; }
+
+          .theme-dark .pill-acid-bg { fill: #35111b; stroke: #f43f5e; }
+          .theme-dark .pill-acid-text { fill: #fecdd3; }
+          .theme-dark .pill-co2-bg { fill: #0c2336; stroke: #38bdf8; }
+          .theme-dark .pill-co2-text { fill: #bae6fd; }
+          .theme-dark .pill-alk-bg { fill: #082b22; stroke: #10b981; }
+          .theme-dark .pill-alk-text { fill: #a7f3d0; }
+          .theme-dark .pill-air-bg { fill: #0a2533; stroke: #22d3ee; }
+          .theme-dark .pill-air-text { fill: #a5f3fc; }
+
+          /* KH Badges */
+          .theme-dark .badge-kh-strong { fill: #dc2626; stroke: #fecaca; }
+          .theme-dark .badge-kh-multi { fill: #d97706; stroke: #fef3c7; }
+          .theme-dark .badge-kh-use { fill: #e11d48; stroke: #ffe4e6; }
+          .theme-dark .badge-kh-none { fill: #0284c7; stroke: #e0f2fe; }
+          .theme-dark .badge-kh-add { fill: #059669; stroke: #d1fae5; }
+          .theme-dark .badge-kh-oh { fill: #0d9488; stroke: #ccfbf1; }
+          .theme-dark .badge-kh-air { fill: #0891b2; stroke: #cffafe; }
+          .theme-dark .badge-text { fill: #ffffff; }
+
+          /* Selection Rings */
+          .theme-dark .sel-src { stroke: #fda4af; }
+          .theme-dark .sel-hub { stroke: #d8b4fe; }
+          .theme-dark .sel-snk { stroke: #6ee7b7; }
+
+          /* =========================================================
+             LIGHT / PRINT PAPER THEME (纯白论文风)
+             ========================================================= */
+          .theme-light .canvas-bg { fill: #ffffff; }
+          .theme-light .grid-overlay { opacity: 0; }
+          .theme-light .main-title { fill: #0f172a; }
+          .theme-light .sub-title { fill: #475569; }
+          .theme-light .sub-src { fill: #be123c; }
+          .theme-light .sub-hub { fill: #6d28d9; }
+          .theme-light .sub-snk { fill: #047857; }
+
+          /* Zone Panels */
+          .theme-light .panel-src { fill: #fff7f8; stroke: #f43f5e; stroke-opacity: 0.45; }
+          .theme-light .panel-hub { fill: #f8f7ff; stroke: #7c3aed; stroke-opacity: 0.45; }
+          .theme-light .panel-snk { fill: #f3fdf9; stroke: #10b981; stroke-opacity: 0.48; }
+
+          .theme-light .tag-src-bg { fill: #ffe4e6; stroke: #e11d48; }
+          .theme-light .tag-src-text { fill: #9f1239; }
+          .theme-light .tag-hub-bg { fill: #ede9fe; stroke: #7c3aed; }
+          .theme-light .tag-hub-text { fill: #5b21b6; }
+          .theme-light .tag-snk-bg { fill: #d1fae5; stroke: #059669; }
+          .theme-light .tag-snk-text { fill: #065f46; }
+          .theme-light .zone-desc { fill: #334155; }
+
+          /* Tier 1 Cards */
+          .theme-light .node-src { fill: #ffffff; stroke: #e11d48; }
+          .theme-light .node-vc { fill: #fffbeb; stroke: #d97706; }
+          .theme-light .node-co2 { fill: #f0f9ff; stroke: #0284c7; }
+          .theme-light .card-title-src { fill: #881337; }
+          .theme-light .card-title-vc { fill: #92400e; }
+          .theme-light .card-title-co2 { fill: #0c4a6e; }
+          .theme-light .card-eq-src { fill: #be123c; }
+          .theme-light .card-eq-vc { fill: #b45309; }
+          .theme-light .card-eq-co2 { fill: #0369a1; }
+          .theme-light .card-body { fill: #1e293b; }
+          .theme-light .card-muted { fill: #475569; }
+
+          /* Tier 2 Cards */
+          .theme-light .node-m1 { fill: #ffffff; stroke: #7c3aed; }
+          .theme-light .node-m2 { fill: #ffffff; stroke: #0284c7; }
+          .theme-light .node-m3 { fill: #fff7ed; stroke: #ea580c; }
+          .theme-light .card-title-m1 { fill: #4c1d95; }
+          .theme-light .card-title-m2 { fill: #0c4a6e; }
+          .theme-light .card-title-m3 { fill: #9a3412; }
+          .theme-light .card-eq-m1 { fill: #6d28d9; }
+          .theme-light .card-eq-m2 { fill: #0369a1; }
+          .theme-light .card-eq-m3 { fill: #c2410c; }
+
+          /* Tier 3 Cards */
+          .theme-light .node-snk { fill: #ffffff; stroke: #059669; }
+          .theme-light .node-snk-air { fill: #f0fdfa; stroke: #0891b2; }
+          .theme-light .card-title-snk { fill: #064e3b; }
+          .theme-light .card-title-air { fill: #164e63; }
+          .theme-light .card-eq-snk { fill: #047857; }
+          .theme-light .card-eq-air { fill: #0e7490; }
+
+          /* Lines & Pills */
+          .theme-light .bus-acid { stroke: #e11d48; }
+          .theme-light .bus-co2 { stroke: #0284c7; }
+          .theme-light .bus-hub { stroke: #7c3aed; }
+          .theme-light .bus-crash { stroke: #ea580c; }
+          .theme-light .bus-alk { stroke: #059669; }
+          .theme-light .bus-air { stroke: #0891b2; }
+
+          .theme-light .pill-acid-bg { fill: #ffe4e6; stroke: #e11d48; }
+          .theme-light .pill-acid-text { fill: #9f1239; }
+          .theme-light .pill-co2-bg { fill: #e0f2fe; stroke: #0284c7; }
+          .theme-light .pill-co2-text { fill: #075985; }
+          .theme-light .pill-alk-bg { fill: #d1fae5; stroke: #059669; }
+          .theme-light .pill-alk-text { fill: #065f46; }
+          .theme-light .pill-air-bg { fill: #cffafe; stroke: #0891b2; }
+          .theme-light .pill-air-text { fill: #155e75; }
+
+          /* KH Badges */
+          .theme-light .badge-kh-strong { fill: #b91c1c; stroke: #ffffff; }
+          .theme-light .badge-kh-multi { fill: #b45309; stroke: #ffffff; }
+          .theme-light .badge-kh-use { fill: #be123c; stroke: #ffffff; }
+          .theme-light .badge-kh-none { fill: #0369a1; stroke: #ffffff; }
+          .theme-light .badge-kh-add { fill: #047857; stroke: #ffffff; }
+          .theme-light .badge-kh-oh { fill: #0f766e; stroke: #ffffff; }
+          .theme-light .badge-kh-air { fill: #0e7490; stroke: #ffffff; }
+          .theme-light .badge-text { fill: #ffffff; }
+
+          /* Selection Rings */
+          .theme-light .sel-src { stroke: #e11d48; }
+          .theme-light .sel-hub { stroke: #7c3aed; }
+          .theme-light .sel-snk { stroke: #059669; }
+        </style>
+
+        <defs>
+          <!-- Subtle Academic Dot Grid -->
+          <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1" fill="#1e293b" opacity="0.65" />
+          </pattern>
+
+          <!-- Soft Badge Shadow -->
+          <filter id="badge-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.28" />
+          </filter>
+
+          <!-- pH Scale Gradient -->
+          <linearGradient id="ph-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ef4444" />
+            <stop offset="35%" stop-color="#f59e0b" />
+            <stop offset="52%" stop-color="#22c55e" />
+            <stop offset="75%" stop-color="#06b6d4" />
+            <stop offset="100%" stop-color="#3b82f6" />
+          </linearGradient>
+
+          <!-- Crisp Vector Arrowheads -->
+          <marker id="ah-acid" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#f43f5e" />
+          </marker>
+          <marker id="ah-co2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#38bdf8" />
+          </marker>
+          <marker id="ah-hub" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#a78bfa" />
+          </marker>
+          <marker id="ah-hub-rev" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 11 1.5 L 1 6 L 11 10.5 L 8.8 6 Z" fill="#a78bfa" />
+          </marker>
+          <marker id="ah-crash" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#f97316" />
+          </marker>
+          <marker id="ah-alk" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#10b981" />
+          </marker>
+          <marker id="ah-air" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#22d3ee" />
+          </marker>
+        </defs>
+
+        <!-- =========================================================
+             BACKGROUND LAYER
+             ========================================================= -->
+        <rect x="0" y="0" width="1560" height="980" class="canvas-bg" />
+        <rect x="0" y="0" width="1560" height="980" fill="url(#dot-grid)" class="grid-overlay" />
+
+        <!-- =========================================================
+             HEADER TITLE & SUBTITLE
+             ========================================================= -->
+        <g id="header-group">
+          <text x="780" y="34" text-anchor="middle" font-size="24.5" font-weight="700" letter-spacing="0.6" class="main-title">
+            鱼缸水体氢离子 (H<tspan dy="-6" font-size="16">+</tspan><tspan dy="6">) 动态平衡与“跌酸”机理全景图</tspan>
+          </text>
+          <text x="780" y="59" text-anchor="middle" font-size="13" font-weight="500" class="sub-title">
+            <tspan class="sub-src" font-weight="700">顶层·产酸输入（硝化 / VC / 有机酸 / CO₂）</tspan>
+            <tspan>   |   </tspan>
+            <tspan class="sub-hub" font-weight="700">中层·自由 H⁺ 池与 KH 缓冲防火墙（跌酸崩塌）</tspan>
+            <tspan>   |   </tspan>
+            <tspan class="sub-snk" font-weight="700">底层·耗酸中和、产 OH⁻ 与气相出路</tspan>
+          </text>
+        </g>
+
+        <!-- =========================================================
+             TIER 1 (TOP): 产酸端 · H⁺ 来源与输入
+             ========================================================= -->
+        <g id="tier-sources">
+          <rect x="20" y="72" width="1520" height="254" rx="16" class="panel-src focusable dim-on-buffer dim-on-sinks" stroke-width="1.5" />
+
+          <!-- Tier 1 Header -->
+          <g class="focusable dim-on-buffer dim-on-sinks">
+            <rect x="36" y="83" width="132" height="24" rx="6" class="tag-src-bg" stroke-width="1.2" />
+            <text x="102" y="99.5" text-anchor="middle" font-size="12.5" font-weight="700" class="tag-src-text">【产酸端：H⁺ 来源】</text>
+            <text x="180" y="99.5" font-size="12.5" font-weight="500" class="zone-desc">
+              左侧 T1–T4 属于“非碳酸类产酸”（净消耗 KH 碱度）；最右侧 T5 属于“碳酸可逆酸”（仅降 pH，不消耗总碱度 KH）
+            </text>
+          </g>
+
+          <!-- T1: 硝化作用 -->
+          <g class="interactive-item focusable dim-on-buffer dim-on-sinks dim-on-vc" data-id="T1" tabindex="0">
+            <rect x="32" y="114" width="288" height="202" rx="13" fill="none" class="selection-ring sel-src" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="35" y="117" width="282" height="196" rx="11" class="node-box node-src" stroke-width="1.9" />
+            <text x="48" y="140" font-size="14" font-weight="700" class="card-title-src">T1 硝化作用（跌酸头号推手）</text>
+            <text x="48" y="164" font-size="12" font-weight="700" class="card-eq-src">
+              NH<tspan dy="3" font-size="9">4</tspan><tspan dy="-7" font-size="9.5">+</tspan><tspan dy="4"> + 2O</tspan><tspan dy="3" font-size="9">2</tspan><tspan dy="-3"> → NO</tspan><tspan dy="3" font-size="9">3</tspan><tspan dy="-7" font-size="9.5">−</tspan><tspan dy="4"> + H</tspan><tspan dy="3" font-size="9">2</tspan><tspan dy="-3">O + 2H</tspan><tspan dy="-4" font-size="9.5">+</tspan>
+            </text>
+            <text x="48" y="191" font-size="11.5" class="card-body">• 亚硝酸菌氧化氨氮时净产 2 mol H<tspan dy="-3" font-size="8.5">+</tspan></text>
+            <text x="48" y="213" font-size="11.5" class="card-body">• 每氧化 1 mg NH<tspan dy="3" font-size="8.5">4</tspan><tspan dy="-6" font-size="8.5">+</tspan><tspan dy="3">-N 消耗约</tspan></text>
+            <text x="58" y="231" font-size="11.5" font-weight="700" class="card-eq-src">7.14 mg CaCO<tspan dy="3" font-size="8.5">3</tspan><tspan dy="-3"> 碱度 (KH)</tspan></text>
+            <text x="48" y="256" font-size="11.2" class="card-muted">• 高密度喂食、强过滤、长期不换水</text>
+            <text x="58" y="274" font-size="11.2" class="card-muted">的老缸必跌酸的最核心原因。</text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(274, 117)" filter="url(#badge-shadow)">
+              <rect x="-34" y="-11" width="68" height="22" rx="11" class="badge-kh-strong" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" class="badge-text">强耗 KH</text>
+            </g>
+          </g>
+
+          <!-- T2: 添加 VC（抗坏血酸）三重跌酸机制【重点高亮框】 -->
+          <g class="interactive-item focusable dim-on-buffer dim-on-sinks" data-id="T2" tabindex="0">
+            <rect x="334" y="114" width="288" height="202" rx="13" fill="none" class="selection-ring sel-src" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="337" y="117" width="282" height="196" rx="11" class="node-box node-vc" stroke-width="2.4" />
+            <text x="350" y="140" font-size="14" font-weight="700" class="card-title-vc">T2 添加 VC（三重跌酸机制）</text>
+            <text x="350" y="162" font-size="11.2" font-weight="700" class="card-eq-vc">① 直接解离（pKa<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">≈4.1，中性全电离）</tspan></text>
+            <text x="358" y="179" font-size="11" class="card-body">C<tspan dy="2.5" font-size="8">6</tspan><tspan dy="-2.5">H</tspan><tspan dy="2.5" font-size="8">8</tspan><tspan dy="-2.5">O</tspan><tspan dy="2.5" font-size="8">6</tspan><tspan dy="-2.5"> → C</tspan><tspan dy="2.5" font-size="8">6</tspan><tspan dy="-2.5">H</tspan><tspan dy="2.5" font-size="8">7</tspan><tspan dy="-2.5">O</tspan><tspan dy="2.5" font-size="8">6</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> + H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">（直耗 KH）</tspan></text>
+            <text x="350" y="202" font-size="11.2" font-weight="700" class="card-eq-vc">② 除氯氧化产强酸（等效产 HCl）</text>
+            <text x="358" y="219" font-size="11" class="card-body">VC + HOCl → 脱氢VC + H<tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5"> + Cl</tspan><tspan dy="-3.5" font-size="8.5">−</tspan><tspan dy="3.5"> + H</tspan><tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">O</tspan></text>
+            <text x="350" y="242" font-size="11.2" font-weight="700" class="card-eq-vc">③ 异养菌二次代谢（延迟叠加）</text>
+            <text x="358" y="259" font-size="11" class="card-body">过量 VC 作碳源 → 产大量 CO<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5"> 与有机酸</tspan></text>
+            <text x="358" y="276" font-size="11" class="card-muted">伴随浑水耗氧，低 KH 缸极易秒崩！</text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(572, 117)" filter="url(#badge-shadow)">
+              <rect x="-38" y="-11" width="76" height="22" rx="11" class="badge-kh-multi" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" class="badge-text">多重耗 KH</text>
+            </g>
+          </g>
+
+          <!-- T3: 腐殖质 / 发酵 / 水草泥置换 -->
+          <g class="interactive-item focusable dim-on-buffer dim-on-sinks dim-on-vc" data-id="T3" tabindex="0">
+            <rect x="636" y="114" width="288" height="202" rx="13" fill="none" class="selection-ring sel-src" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="639" y="117" width="282" height="196" rx="11" class="node-box node-src" stroke-width="1.9" />
+            <text x="652" y="140" font-size="14" font-weight="700" class="card-title-src">T3 腐殖质 / 发酵 / 水草泥</text>
+            <text x="652" y="164" font-size="11.2" font-weight="700" class="card-eq-src">• 沉木 / 榄仁叶 / 泥炭土：</text>
+            <text x="660" y="181" font-size="11" class="card-body">单宁酸/腐殖酸 R-COOH → R-COO<tspan dy="-3.5" font-size="8.5">−</tspan><tspan dy="3.5"> + H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan></text>
+            <text x="652" y="205" font-size="11.2" font-weight="700" class="card-eq-src">• 底床/滤材死角厌氧发酵：</text>
+            <text x="660" y="222" font-size="11" class="card-body">产挥发性脂肪酸 (VFA/乙酸/乳酸) 释 H<tspan dy="-3.5" font-size="8.5">+</tspan></text>
+            <text x="652" y="246" font-size="11.2" font-weight="700" class="card-eq-src">• 水草泥 / 软水树脂离子交换：</text>
+            <text x="660" y="263" font-size="11" class="card-body">Soil-(H)<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5"> + Ca</tspan><tspan dy="-3.5" font-size="8.5">2+</tspan><tspan dy="3.5"> → Soil-Ca + 2H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan></text>
+            <text x="660" y="281" font-size="10.8" class="card-muted">吸附 Ca<tspan dy="-3" font-size="8">2+</tspan><tspan dy="3">/Mg</tspan><tspan dy="-3" font-size="8">2+</tspan><tspan dy="3"> 同时向水体置换 H</tspan><tspan dy="-3" font-size="8">+</tspan></text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(878, 117)" filter="url(#badge-shadow)">
+              <rect x="-34" y="-11" width="68" height="22" rx="11" class="badge-kh-use" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" class="badge-text">消耗 KH</text>
+            </g>
+          </g>
+
+          <!-- T4: 水草/藻类吸收 NH4+ -->
+          <g class="interactive-item focusable dim-on-buffer dim-on-sinks dim-on-vc" data-id="T4" tabindex="0">
+            <rect x="938" y="114" width="288" height="202" rx="13" fill="none" class="selection-ring sel-src" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="941" y="117" width="282" height="196" rx="11" class="node-box node-src" stroke-width="1.9" />
+            <text x="954" y="140" font-size="14" font-weight="700" class="card-title-src">T4 水草/藻类吸收 NH<tspan dy="3" font-size="10">4</tspan><tspan dy="-7" font-size="10.5">+</tspan></text>
+            <text x="954" y="165" font-size="11.5" font-weight="700" class="card-eq-src">阳离子同化 · 电荷平衡泵酸</text>
+            <text x="954" y="191" font-size="11.5" class="card-body">• 植物/藻类优先吸收正电荷 NH<tspan dy="3" font-size="8.5">4</tspan><tspan dy="-6" font-size="8.5">+</tspan></text>
+            <text x="954" y="213" font-size="11.5" class="card-body">• 为维持胞内电中性，每吸收 1 mol NH<tspan dy="3" font-size="8.5">4</tspan><tspan dy="-6" font-size="8.5">+</tspan></text>
+            <text x="964" y="232" font-size="11.5" font-weight="700" class="card-eq-src">向水体泵出 1 mol H<tspan dy="-3.5" font-size="8.5">+</tspan></text>
+            <text x="954" y="258" font-size="11.2" class="card-muted">• 与底层 B3（吸收 NO<tspan dy="2.5" font-size="8">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> 释放 OH</tspan><tspan dy="-3.5" font-size="8.5">−</tspan><tspan dy="3.5">）</tspan></text>
+            <text x="964" y="276" font-size="11.2" class="card-muted">形成严格的酸碱镜像对称。</text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(1180, 117)" filter="url(#badge-shadow)">
+              <rect x="-34" y="-11" width="68" height="22" rx="11" class="badge-kh-use" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" class="badge-text">消耗 KH</text>
+            </g>
+          </g>
+
+          <!-- T5: 呼吸作用 & 钢瓶 CO2（碳酸可逆酸） -->
+          <g class="interactive-item focusable dim-on-buffer dim-on-sinks dim-on-vc" data-id="T5" tabindex="0">
+            <rect x="1240" y="114" width="288" height="202" rx="13" fill="none" class="selection-ring sel-src" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1243" y="117" width="282" height="196" rx="11" class="node-box node-co2" stroke-width="2" stroke-dasharray="7 4" />
+            <text x="1256" y="140" font-size="14" font-weight="700" class="card-title-co2">T5 呼吸作用 &amp; 钢瓶 CO<tspan dy="3" font-size="10">2</tspan></text>
+            <text x="1256" y="165" font-size="11.5" font-weight="700" class="card-eq-co2">
+              CO<tspan dy="3" font-size="8.5">2</tspan><tspan dy="-3"> + H</tspan><tspan dy="3" font-size="8.5">2</tspan><tspan dy="-3">O ⇌ H</tspan><tspan dy="3" font-size="8.5">2</tspan><tspan dy="-3">CO</tspan><tspan dy="3" font-size="8.5">3</tspan><tspan dy="-3"> ⇌ H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5"> + HCO</tspan><tspan dy="3" font-size="8.5">3</tspan><tspan dy="-6.5" font-size="8.5">−</tspan>
+            </text>
+            <text x="1256" y="191" font-size="11.5" class="card-body">• 鱼/菌/植物夜间呼吸及外加钢瓶 CO<tspan dy="2.5" font-size="8.5">2</tspan></text>
+            <text x="1256" y="213" font-size="11.5" class="card-body">• 1:1 等量生成 H<tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5"> 与 HCO</tspan><tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5">，</tspan></text>
+            <text x="1266" y="232" font-size="11.5" font-weight="700" class="card-eq-co2">不消耗总碱度 (KH 恒定)！</text>
+            <text x="1256" y="257" font-size="11.2" class="card-muted">• 属可逆性偏酸：白天光合或爆氧</text>
+            <text x="1266" y="275" font-size="11.2" class="card-muted">排出 CO<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5"> 后，pH 可迅速回弹。</tspan></text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(1458, 117)" filter="url(#badge-shadow)">
+              <rect x="-56" y="-11" width="112" height="22" rx="11" class="badge-kh-none" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.2" font-weight="700" class="badge-text">仅降 pH / 不耗 KH</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- =========================================================
+             TIER 2 (MIDDLE): 水体核心枢纽 · H⁺ 流动与 KH 缓冲防火墙
+             ========================================================= -->
+        <g id="tier-hub">
+          <rect x="20" y="384" width="1520" height="232" rx="16" class="panel-hub focusable dim-on-sources dim-on-sinks" stroke-width="1.5" />
+
+          <!-- Tier 2 Header -->
+          <g class="focusable dim-on-sources dim-on-sinks">
+            <rect x="36" y="395" width="176" height="24" rx="6" class="tag-hub-bg" stroke-width="1.2" />
+            <text x="124" y="411.5" text-anchor="middle" font-size="12.5" font-weight="700" class="tag-hub-text">【水体核心枢纽：缓冲与跌酸】</text>
+            <text x="224" y="411.5" font-size="12.5" font-weight="500" class="zone-desc">
+              KH (HCO₃⁻) 是鱼缸抵御 pH 暴跌的唯一核心防火墙；KH 耗尽瞬间触发指数级“跌酸崩塌”
+            </text>
+          </g>
+
+          <!-- M1: 水体自由 H+ 池 -->
+          <g class="interactive-item focusable dim-on-sources dim-on-sinks" data-id="M1" tabindex="0">
+            <rect x="32" y="425" width="406" height="182" rx="13" fill="none" class="selection-ring sel-hub" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="35" y="428" width="400" height="176" rx="11" class="node-box node-m1" stroke-width="2.1" />
+            <text x="50" y="452" font-size="15" font-weight="700" class="card-title-m1">M1 水体自由 H<tspan dy="-4" font-size="10.5">+</tspan><tspan dy="4"> 池（直接决定 pH）</tspan></text>
+            <text x="50" y="476" font-size="13" font-weight="700" class="card-eq-m1">
+              pH = −lg[H<tspan dy="-4" font-size="9.5">+</tspan><tspan dy="4">]     |     H</tspan><tspan dy="-4" font-size="9.5">+</tspan><tspan dy="4"> + OH</tspan><tspan dy="-4" font-size="9.5">−</tspan><tspan dy="4"> ⇌ H</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">O</tspan>
+            </text>
+
+            <!-- Mini pH Scale Bar -->
+            <g transform="translate(50, 492)">
+              <rect x="0" y="0" width="370" height="12" rx="6" fill="url(#ph-grad)" opacity="0.92" />
+              <line x1="92" y1="-2" x2="92" y2="14" stroke="#ffffff" stroke-width="1.5" />
+              <line x1="185" y1="-2" x2="185" y2="14" stroke="#ffffff" stroke-width="1.5" />
+              <line x1="278" y1="-2" x2="278" y2="14" stroke="#ffffff" stroke-width="1.5" />
+              <text x="0" y="26" font-size="10.5" font-weight="700" fill="#f87171">← 酸 (pH↓)</text>
+              <text x="92" y="26" text-anchor="middle" font-size="10.5" font-weight="700" class="card-body">6.0</text>
+              <text x="185" y="26" text-anchor="middle" font-size="10.5" font-weight="700" class="card-body">7.0</text>
+              <text x="278" y="26" text-anchor="middle" font-size="10.5" font-weight="700" class="card-body">8.0</text>
+              <text x="370" y="26" text-anchor="end" font-size="10.5" font-weight="700" fill="#38bdf8">(pH↑) 碱 →</text>
+            </g>
+
+            <text x="50" y="544" font-size="11.5" class="card-body">• pH 每下降 1.0，自由 [H<tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">] 浓度暴增 </tspan><tspan font-weight="700" class="card-eq-m1">10 倍</tspan></text>
+            <text x="50" y="566" font-size="11.5" class="card-body">• 接收 T1–T4 净产 H<tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">；被底层 OH</tspan><tspan dy="-3.5" font-size="8.5">−</tspan><tspan dy="3.5"> 与矿物质中和</tspan></text>
+            <text x="50" y="588" font-size="11.2" class="card-muted">• 正常鱼缸依靠 M2 缓冲池将过量 H<tspan dy="-3" font-size="8">+</tspan><tspan dy="3"> 实时“吞掉”</tspan></text>
+          </g>
+
+          <!-- M1 <-> M2 Bidirectional Buffer Arrow -->
+          <g class="focusable dim-on-sources dim-on-sinks">
+            <line x1="441" y1="516" x2="489" y2="516" class="bus-hub" stroke-width="2.6" marker-start="url(#ah-hub-rev)" marker-end="url(#ah-hub)" />
+            <text x="465" y="502" text-anchor="middle" font-size="10.5" font-weight="700" class="card-eq-m1">缓冲吸收</text>
+            <text x="465" y="534" text-anchor="middle" font-size="10" class="card-muted">耗 HCO<tspan dy="2.5" font-size="7.5">3</tspan><tspan dy="-5.5" font-size="7.5">−</tspan></text>
+          </g>
+
+          <!-- M2: 碳酸盐缓冲防火墙（KH / HCO3- 缓冲池） -->
+          <g class="interactive-item focusable dim-on-sources dim-on-sinks" data-id="M2" tabindex="0">
+            <rect x="492" y="425" width="566" height="182" rx="13" fill="none" class="selection-ring sel-hub" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="495" y="428" width="560" height="176" rx="11" class="node-box node-m2" stroke-width="2.2" />
+            <text x="512" y="452" font-size="15" font-weight="700" class="card-title-m2">M2 碳酸盐缓冲防火墙（KH / HCO<tspan dy="3" font-size="10.5">3</tspan><tspan dy="-7" font-size="10.5">−</tspan><tspan dy="4"> 缓冲池）</tspan></text>
+            <text x="512" y="478" font-size="13.5" font-weight="700" class="card-eq-m2">
+              H<tspan dy="-4" font-size="9.5">+</tspan><tspan dy="4"> + HCO</tspan><tspan dy="3" font-size="9.5">3</tspan><tspan dy="-7" font-size="9.5">−</tspan><tspan dy="4">  ⇌  H</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">CO</tspan><tspan dy="3" font-size="9.5">3</tspan><tspan dy="-3">  ⇌  CO</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">(aq) + H</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">O</tspan>
+            </text>
+            <text x="512" y="502" font-size="11.2" class="card-muted">
+              （高 pH&gt;8.3 海水/三湖缸辅标：H<tspan dy="-3" font-size="8">+</tspan><tspan dy="3"> + CO</tspan><tspan dy="2.5" font-size="8">3</tspan><tspan dy="-5.5" font-size="8">2−</tspan><tspan dy="3"> ⇌ HCO</tspan><tspan dy="2.5" font-size="8">3</tspan><tspan dy="-5.5" font-size="8">−</tspan><tspan dy="3">）</tspan>
+            </text>
+            <text x="512" y="530" font-size="12" class="card-body">• <tspan font-weight="700" class="card-eq-m2">防火墙机制</tspan>：HCO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> 捕获非碳酸 H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">，转化为 CO</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5"> 经水面逸出。</tspan></text>
+            <text x="512" y="554" font-size="12" class="card-body">• <tspan font-weight="700" fill="#fbbf24">隐蔽掉血现象</tspan>：初期 pH 看似纹丝不动，但 <tspan font-weight="700" fill="#fbbf24">KH 正在暗中持续消耗</tspan>！</text>
+            <text x="512" y="578" font-size="11.5" class="card-muted">• 接收右侧 T5 可逆 CO<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">（不扣 KH）；经底部 B1–B3 补给回血，B5 排出 CO</tspan><tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">。</tspan></text>
+          </g>
+
+          <!-- M2 -> M3 Crash Arrow -->
+          <g class="focusable dim-on-sources dim-on-sinks">
+            <line x1="1055" y1="516" x2="1107" y2="516" class="bus-crash" stroke-width="2.8" stroke-dasharray="6 3" marker-end="url(#ah-crash)" />
+            <text x="1084" y="502" text-anchor="middle" font-size="10.5" font-weight="700" class="card-eq-m3">KH → 0</text>
+            <text x="1084" y="534" text-anchor="middle" font-size="10" class="card-eq-m3">防火墙崩塌</text>
+          </g>
+
+          <!-- M3: ⚠️ 跌酸临界点（KH → 0 缓冲崩塌与正反馈） -->
+          <g class="interactive-item focusable dim-on-sources dim-on-sinks" data-id="M3" tabindex="0">
+            <rect x="1112" y="425" width="416" height="182" rx="13" fill="none" class="selection-ring sel-src" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1115" y="428" width="410" height="176" rx="11" class="node-box node-m3" stroke-width="2.4" stroke-dasharray="8 4" />
+            <text x="1130" y="452" font-size="14.5" font-weight="700" class="card-title-m3">⚠️ M3 跌酸临界点（KH → 0 崩塌）</text>
+            <text x="1130" y="476" font-size="12" font-weight="700" class="card-eq-m3">HCO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> 耗尽 → 自由 [H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">] 指数暴涨 → pH 断崖 &lt; 6.0</tspan></text>
+            <text x="1130" y="504" font-size="11.5" class="card-body">① <tspan font-weight="700" class="card-eq-m3">硝化骤停</tspan>：pH&lt;6.0 硝化菌休眠，氨氮蓄积为低毒 NH<tspan dy="2.5" font-size="8.5">4</tspan><tspan dy="-6" font-size="8.5">+</tspan></text>
+            <text x="1130" y="528" font-size="11.5" class="card-body">② <tspan font-weight="700" fill="#f87171">换水氨毒陷阱</tspan>：若突然猛换碱性新水或猛加小苏打，</text>
+            <text x="1146" y="547" font-size="11.5" class="card-body">pH 飙升瞬间将蓄积 NH<tspan dy="2.5" font-size="8.5">4</tspan><tspan dy="-6" font-size="8.5">+</tspan><tspan dy="3.5"> 转为剧毒分子氨 </tspan><tspan font-weight="700" fill="#f87171">NH<tspan dy="2.5" font-size="8.5">3</tspan></tspan><tspan dy="-2.5"> 团灭鱼虾！</tspan></text>
+            <text x="1130" y="575" font-size="11.2" class="card-muted">• 急救铁律：先测氨氮，再少量多次换水 / 缓释补 KH。</text>
+          </g>
+        </g>
+
+        <!-- =========================================================
+             TIER 3 (BOTTOM): 耗酸与产碱端 · H⁺ 消耗、OH⁻ 生成与最终出路
+             ========================================================= -->
+        <g id="tier-sinks">
+          <rect x="20" y="668" width="1520" height="292" rx="16" class="panel-snk focusable dim-on-sources dim-on-buffer dim-on-vc" stroke-width="1.5" />
+
+          <!-- Tier 3 Header -->
+          <g class="focusable dim-on-sources dim-on-buffer dim-on-vc">
+            <rect x="36" y="679" width="166" height="24" rx="6" class="tag-snk-bg" stroke-width="1.2" />
+            <text x="119" y="695.5" text-anchor="middle" font-size="12.5" font-weight="700" class="tag-snk-text">【耗酸与产碱端：H⁺ 出路】</text>
+            <text x="214" y="695.5" font-size="12.5" font-weight="500" class="zone-desc">
+              左侧 B1–B3 真正补充 KH 碱度并中和 H⁺；B4 白天光合降 H⁺ / 生物脱钙产 OH⁻；B5 物理爆氧排出 CO₂（治标不补 KH）
+            </text>
+          </g>
+
+          <!-- B1: 矿物质溶出 & 人工补碱 -->
+          <g class="interactive-item focusable dim-on-sources dim-on-buffer dim-on-vc" data-id="B1" tabindex="0">
+            <rect x="32" y="711" width="288" height="236" rx="13" fill="none" class="selection-ring sel-snk" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="35" y="714" width="282" height="230" rx="11" class="node-box node-snk" stroke-width="1.9" />
+            <text x="48" y="738" font-size="14" font-weight="700" class="card-title-snk">B1 矿物质溶出 &amp; 人工补碱</text>
+            <text x="48" y="762" font-size="11.5" font-weight="700" class="card-eq-snk">
+              CaCO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-2.5"> + H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5"> → Ca</tspan><tspan dy="-3.5" font-size="8.5">2+</tspan><tspan dy="3.5"> + HCO</tspan><tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan>
+            </text>
+            <text x="48" y="788" font-size="11.5" class="card-body">• 珊瑚骨 / 贝壳 / 青龙石：遇酸缓释</text>
+            <text x="58" y="806" font-size="11.5" class="card-body">直接消耗 H<tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">，同时升高 KH 与 GH</tspan></text>
+            <text x="48" y="832" font-size="11.5" class="card-body">• 换新水 / 少量分次加小苏打 (NaHCO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-2.5">)：</tspan></text>
+            <text x="58" y="850" font-size="11.5" class="card-body">直接向 M2 补充 HCO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> 重建防火墙</tspan></text>
+            <text x="48" y="878" font-size="11" class="card-muted">• 裸缸无水草时，滤槽放少量珊瑚骨</text>
+            <text x="58" y="895" font-size="11" class="card-muted">是最省心的防跌酸物理保险。</text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(262, 714)" filter="url(#badge-shadow)">
+              <rect x="-46" y="-11" width="92" height="22" rx="11" class="badge-kh-add" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.2" font-weight="700" class="badge-text">补 KH / 消 H⁺</text>
+            </g>
+          </g>
+
+          <!-- B2: 反硝化作用（厌氧区生物回碱） -->
+          <g class="interactive-item focusable dim-on-sources dim-on-buffer dim-on-vc" data-id="B2" tabindex="0">
+            <rect x="334" y="711" width="288" height="236" rx="13" fill="none" class="selection-ring sel-snk" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="337" y="714" width="282" height="230" rx="11" class="node-box node-snk" stroke-width="1.9" />
+            <text x="350" y="738" font-size="14" font-weight="700" class="card-title-snk">B2 反硝化作用（生物回碱）</text>
+            <text x="350" y="762" font-size="11.5" font-weight="700" class="card-eq-snk">
+              NO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> → NO</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> → NO → N</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5">O → N</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5">↑</tspan>
+            </text>
+            <text x="350" y="788" font-size="11.5" class="card-body">• 发生于厚底砂深层 / 厌氧滤材内部</text>
+            <text x="350" y="812" font-size="11.5" class="card-body">• 每还原 1 mol NO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5"> 净消耗 1 mol H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan></text>
+            <text x="360" y="831" font-size="11.5" font-weight="700" class="card-eq-snk">（等效生成 1 mol OH<tspan dy="-3.5" font-size="8.5">−</tspan><tspan dy="3.5"> / HCO</tspan><tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan><tspan dy="3.5">）</tspan></text>
+            <text x="350" y="857" font-size="11.5" class="card-body">• 可返还约 <tspan font-weight="700" class="card-eq-snk">50%</tspan> 硝化作用消耗的 KH！</text>
+            <text x="350" y="885" font-size="11" class="card-muted">• 兼性厌氧菌同步脱氮与中和酸度，</text>
+            <text x="360" y="902" font-size="11" class="card-muted">显著减缓老缸跌酸速度。</text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(564, 714)" filter="url(#badge-shadow)">
+              <rect x="-46" y="-11" width="92" height="22" rx="11" class="badge-kh-oh" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.2" font-weight="700" class="badge-text">补 KH / 产 OH⁻</text>
+            </g>
+          </g>
+
+          <!-- B3: 水草/藻类吸收 NO3-（阴离子同化产碱） -->
+          <g class="interactive-item focusable dim-on-sources dim-on-buffer dim-on-vc" data-id="B3" tabindex="0">
+            <rect x="636" y="711" width="288" height="236" rx="13" fill="none" class="selection-ring sel-snk" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="639" y="714" width="282" height="230" rx="11" class="node-box node-snk" stroke-width="1.9" />
+            <text x="652" y="738" font-size="14" font-weight="700" class="card-title-snk">B3 水草/藻类吸收 NO<tspan dy="3" font-size="10">3</tspan><tspan dy="-7" font-size="10.5">−</tspan></text>
+            <text x="652" y="762" font-size="11.5" font-weight="700" class="card-eq-snk">阴离子同化产碱 · 分泌 OH<tspan dy="-3.5" font-size="8.5">−</tspan></text>
+            <text x="652" y="788" font-size="11.5" class="card-body">• 为维持胞内电中性，每吸收 1 mol NO<tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-6" font-size="8.5">−</tspan></text>
+            <text x="662" y="807" font-size="11.5" font-weight="700" class="card-eq-snk">向水中分泌 1 mol OH<tspan dy="-3.5" font-size="8.5">−</tspan><tspan dy="3.5">（或共吸 1 H</tspan><tspan dy="-3.5" font-size="8.5">+</tspan><tspan dy="3.5">）</tspan></text>
+            <text x="652" y="833" font-size="11.5" class="card-body">• 与顶层 T4 吸收 NH<tspan dy="2.5" font-size="8.5">4</tspan><tspan dy="-6" font-size="8.5">+</tspan><tspan dy="3.5"> 呈完美镜像</tspan></text>
+            <!-- Small Note Box -->
+            <rect x="650" y="852" width="260" height="74" rx="7" class="pill-alk-bg" stroke-width="1" opacity="0.9" />
+            <text x="660" y="871" font-size="10.5" font-weight="700" class="pill-alk-text">附注：氨化作用短期账本</text>
+            <text x="660" y="889" font-size="10.2" class="card-body">NH<tspan dy="2" font-size="7.5">3</tspan><tspan dy="-2"> + H</tspan><tspan dy="-3" font-size="7.5">+</tspan><tspan dy="3"> → NH</tspan><tspan dy="2" font-size="7.5">4</tspan><tspan dy="-5" font-size="7.5">+</tspan><tspan dy="3"> 短期暂耗 1 H</tspan><tspan dy="-3" font-size="7.5">+</tspan><tspan dy="3">，但后续</tspan></text>
+            <text x="660" y="906" font-size="10.2" class="card-body">硝化净吐 2 H<tspan dy="-3" font-size="7.5">+</tspan><tspan dy="3">，总账仍净产 1 H</tspan><tspan dy="-3" font-size="7.5">+</tspan><tspan dy="3">。</tspan></text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(866, 714)" filter="url(#badge-shadow)">
+              <rect x="-46" y="-11" width="92" height="22" rx="11" class="badge-kh-oh" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10.2" font-weight="700" class="badge-text">补 KH / 产 OH⁻</text>
+            </g>
+          </g>
+
+          <!-- B4: 光合作用吸 CO2 & 生物脱钙 -->
+          <g class="interactive-item focusable dim-on-sources dim-on-buffer dim-on-vc" data-id="B4" tabindex="0">
+            <rect x="938" y="711" width="288" height="236" rx="13" fill="none" class="selection-ring sel-snk" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="941" y="714" width="282" height="230" rx="11" class="node-box node-snk" stroke-width="1.9" />
+            <text x="954" y="738" font-size="14" font-weight="700" class="card-title-snk">B4 光合吸 CO<tspan dy="3" font-size="10">2</tspan><tspan dy="-3"> &amp; 生物脱钙</tspan></text>
+            <text x="954" y="762" font-size="11.2" font-weight="700" class="card-eq-snk">① 常规光合（降 H<tspan dy="-3.5" font-size="8">+</tspan><tspan dy="3.5"> 升 pH，不增 KH）</tspan></text>
+            <text x="962" y="780" font-size="11" class="card-body">H<tspan dy="-3.5" font-size="8">+</tspan><tspan dy="3.5"> + HCO</tspan><tspan dy="2.5" font-size="8">3</tspan><tspan dy="-6" font-size="8">−</tspan><tspan dy="3.5"> → CO</tspan><tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">(固定) + H</tspan><tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">O</tspan></text>
+            <text x="954" y="808" font-size="11.2" font-weight="700" class="card-eq-snk">② 生物脱钙（缺游离 CO<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5"> 时触发）</tspan></text>
+            <text x="962" y="826" font-size="11" class="card-body">直接吸收 HCO<tspan dy="2.5" font-size="8">3</tspan><tspan dy="-6" font-size="8">−</tspan><tspan dy="3.5"> 并向水中排出 OH</tspan><tspan dy="-3.5" font-size="8">−</tspan></text>
+            <text x="962" y="844" font-size="11" class="card-eq-snk">HCO<tspan dy="2.5" font-size="8">3</tspan><tspan dy="-6" font-size="8">−</tspan><tspan dy="3.5"> → CO</tspan><tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">(同化) + OH</tspan><tspan dy="-3.5" font-size="8">−</tspan></text>
+            <text x="954" y="872" font-size="11" class="card-muted">• 叶面局部强碱易析出白色 CaCO<tspan dy="2.5" font-size="8">3</tspan><tspan dy="-2.5"> 水垢</tspan></text>
+            <text x="962" y="890" font-size="11" class="card-muted">• 白天强光常导致鱼缸 pH 昼夜波动。</text>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(1162, 714)" filter="url(#badge-shadow)">
+              <rect x="-52" y="-11" width="104" height="22" rx="11" class="badge-kh-oh" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10" font-weight="700" class="badge-text">升 pH / 可产 OH⁻</text>
+            </g>
+          </g>
+
+          <!-- B5: 物理曝气 / 爆氧脱气 -->
+          <g class="interactive-item focusable dim-on-sources dim-on-buffer dim-on-vc" data-id="B5" tabindex="0">
+            <rect x="1240" y="711" width="288" height="236" rx="13" fill="none" class="selection-ring sel-snk" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1243" y="714" width="282" height="230" rx="11" class="node-box node-snk-air" stroke-width="1.9" />
+            <text x="1256" y="738" font-size="14" font-weight="700" class="card-title-air">B5 物理曝气 / 爆氧脱气</text>
+            <text x="1256" y="762" font-size="11.5" font-weight="700" class="card-eq-air">
+              H<tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5">CO</tspan><tspan dy="2.5" font-size="8.5">3</tspan><tspan dy="-2.5"> → H</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5">O + CO</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5">↑ (气相出路)</tspan>
+            </text>
+            <text x="1256" y="788" font-size="11.5" class="card-body">• 气石爆氧、水面扰动、跌水过滤加速</text>
+            <text x="1266" y="806" font-size="11.5" class="card-body">将溶解态 CO<tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5"> 排入空气</tspan></text>
+            <text x="1256" y="832" font-size="11.5" class="card-body">• <tspan font-weight="700" class="card-eq-air">关键辨析</tspan>：可速救 T5 可逆偏酸，</text>
+            <text x="1266" y="850" font-size="11.5" class="card-body">并排走 KH 中和强酸产生的 CO<tspan dy="2.5" font-size="8.5">2</tspan></text>
+            <text x="1256" y="876" font-size="11.2" font-weight="700" fill="#fbbf24">• 但无法让已耗掉的 KH 凭空长回来！</text>
+            <!-- Wavy CO2 Escape Graphic -->
+            <g transform="translate(1335, 922)">
+              <path d="M 0 8 Q -5 2, 0 -4 T 0 -16" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M 16 8 Q 11 2, 16 -4 T 16 -16" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M 32 8 Q 27 2, 32 -4 T 32 -16" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" />
+              <text x="52" y="0" font-size="11" font-weight="700" class="card-eq-air">CO<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">↑ 逸入空气</tspan></text>
+            </g>
+            <!-- KH Badge -->
+            <g class="kh-badge" transform="translate(1456, 714)" filter="url(#badge-shadow)">
+              <rect x="-56" y="-11" width="112" height="22" rx="11" class="badge-kh-air" stroke-width="1.3" />
+              <text x="0" y="3.8" text-anchor="middle" font-size="10" font-weight="700" class="badge-text">排 CO₂ / 救可逆酸</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- =========================================================
+             INTER-TIER BRIDGES (100% ZERO CROSSINGS)
+             ========================================================= -->
+
+        <!-- TOP -> MIDDLE: Non-Carbonate Acid Bus (T1, T2, T3, T4 -> M1) -->
+        <g id="bridge-noncarb" class="focusable dim-on-buffer dim-on-sinks">
+          <!-- T1 drop -->
+          <path d="M 176 313 L 176 340 Q 176 346 182 346" fill="none" class="bus-acid focusable dim-on-vc" stroke-width="2.4" />
+          <!-- T2 drop (VC stays bright on focus-vc) -->
+          <line x1="478" y1="313" x2="478" y2="346" class="bus-acid" stroke-width="2.8" />
+          <!-- T3 drop -->
+          <line x1="780" y1="313" x2="780" y2="346" class="bus-acid focusable dim-on-vc" stroke-width="2.4" />
+          <!-- T4 drop -->
+          <path d="M 1082 313 L 1082 340 Q 1082 346 1076 346" fill="none" class="bus-acid focusable dim-on-vc" stroke-width="2.4" />
+          <!-- Horizontal Bus -->
+          <line x1="182" y1="346" x2="1076" y2="346" class="bus-acid" stroke-width="2.8" />
+          <!-- Single Vertical Trunk into M1 -->
+          <line x1="235" y1="346" x2="235" y2="419" class="bus-acid" stroke-width="3" marker-end="url(#ah-acid)" />
+          <!-- Bus Pill Label -->
+          <rect x="498" y="333" width="268" height="24" rx="12" class="pill-acid-bg" stroke-width="1.3" />
+          <text x="632" y="349" text-anchor="middle" font-size="11.2" font-weight="700" class="pill-acid-text">
+            非碳酸 H⁺ 净输入 → 持续消耗 KH 碱度
+          </text>
+        </g>
+
+        <!-- TOP -> MIDDLE: Reversible CO2 Channel (T5 -> M2, cleanly below y=346, zero crossing!) -->
+        <g id="bridge-co2" class="focusable dim-on-buffer dim-on-sinks dim-on-vc">
+          <path d="M 1384 313 L 1384 362 Q 1384 368 1378 368 L 996 368 Q 990 368 990 374 L 990 419"
+                fill="none" class="bus-co2" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#ah-co2)" />
+          <rect x="1116" y="356" width="194" height="22" rx="11" class="pill-co2-bg" stroke-width="1.2" />
+          <text x="1213" y="370.5" text-anchor="middle" font-size="10.8" font-weight="700" class="pill-co2-text">
+            可逆 CO₂ 输入（不消耗 KH）
+          </text>
+        </g>
+
+        <!-- BOTTOM -> MIDDLE: 5 Disjoint Zero-Crossing Bridges -->
+        <g id="bridge-sinks" class="focusable dim-on-sources dim-on-buffer dim-on-vc">
+          <!-- B1 (x=176) -> Straight UP into M1 -->
+          <line x1="176" y1="714" x2="176" y2="613" class="bus-alk" stroke-width="2.6" marker-end="url(#ah-alk)" />
+          <rect x="100" y="631" width="152" height="22" rx="11" class="pill-alk-bg" stroke-width="1.2" />
+          <text x="176" y="645.5" text-anchor="middle" font-size="10.8" font-weight="700" class="pill-alk-text">中和 H⁺ &amp; 补 HCO₃⁻</text>
+
+          <!-- B2 (x=478) -> UP to y=642 -> Right to x=545 -> UP into M2 -->
+          <path d="M 478 714 L 478 648 Q 478 642 484 642 L 539 642 Q 545 642 545 636 L 545 613"
+                fill="none" class="bus-alk" stroke-width="2.6" marker-end="url(#ah-alk)" />
+          <rect x="444" y="631" width="144" height="22" rx="11" class="pill-alk-bg" stroke-width="1.2" />
+          <text x="516" y="645.5" text-anchor="middle" font-size="10.8" font-weight="700" class="pill-alk-text">产 OH⁻ / 返还 50% KH</text>
+
+          <!-- B3 (x=780) -> Straight UP into M2 -->
+          <line x1="780" y1="714" x2="780" y2="613" class="bus-alk" stroke-width="2.6" marker-end="url(#ah-alk)" />
+          <rect x="716" y="631" width="128" height="22" rx="11" class="pill-alk-bg" stroke-width="1.2" />
+          <text x="780" y="645.5" text-anchor="middle" font-size="10.8" font-weight="700" class="pill-alk-text">分泌 OH⁻ 消耗 H⁺</text>
+
+          <!-- B4 (x=970, inside B4 941..1223) -> Straight UP into M2 -->
+          <line x1="970" y1="714" x2="970" y2="613" class="bus-alk" stroke-width="2.4" marker-end="url(#ah-alk)" />
+          <rect x="904" y="631" width="132" height="22" rx="11" class="pill-alk-bg" stroke-width="1.2" />
+          <text x="970" y="645.5" text-anchor="middle" font-size="10.8" font-weight="700" class="pill-alk-text">吸 CO₂ / 脱钙排 OH⁻</text>
+
+          <!-- M2 (x=1030, right of B4!) -> DOWN to y=642 -> Right to x=1384 -> DOWN into B5 -->
+          <path d="M 1030 604 L 1030 636 Q 1030 642 1036 642 L 1378 642 Q 1384 642 1384 648 L 1384 705"
+                fill="none" class="bus-air" stroke-width="2.6" stroke-dasharray="6 3" marker-end="url(#ah-air)" />
+          <rect x="1142" y="631" width="166" height="22" rx="11" class="pill-air-bg" stroke-width="1.2" />
+          <text x="1225" y="645.5" text-anchor="middle" font-size="10.8" font-weight="700" class="pill-air-text">溶解态 CO₂(aq) 脱气逸出</text>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Interactive Biochemical & Aquarium Ecology Inspector Panel -->
+  <section id="detail-panel"
+           class="w-full max-w-[1560px] mt-3 rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4 transition-colors duration-200"
+           style="background-color: #0f1520; border-color: #1e293b;">
+    <div id="detail-header-border" class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b" style="border-color: #1e293b;">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="detail-phase-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40">
+          总览与操作提示
+        </span>
+        <h2 id="detail-title" class="text-sm sm:text-base font-bold">
+          点击图中任意模块查看完整化学反应式、pH / KH / GH 影响账本及鱼缸实战解析
+        </h2>
+      </div>
+      <span id="detail-pin-status" class="text-xs opacity-65">点击节点可锁定，再次点击取消</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs sm:text-sm">
+      <!-- Equation Box -->
+      <div class="lg:col-span-4 rounded-lg p-2.5 border detail-card" style="background-color: #131b29; border-color: #1e293b;">
+        <div class="text-[11px] uppercase tracking-wider opacity-65 mb-1">完整配平化学 / 生化反应式</div>
+        <div id="detail-equation" class="font-mono font-semibold leading-relaxed text-violet-300">
+          H<sup>+</sup> + HCO<sub>3</sub><sup>−</sup> ⇌ H<sub>2</sub>CO<sub>3</sub> ⇌ CO<sub>2</sub>(aq) + H<sub>2</sub>O
+        </div>
+      </div>
+
+      <!-- 3 Core Metric Tags: pH / KH / GH -->
+      <div class="lg:col-span-3 rounded-lg p-2.5 border detail-card flex flex-col justify-between gap-1.5" style="background-color: #131b29; border-color: #1e293b;">
+        <div class="text-[11px] uppercase tracking-wider opacity-65">水质三项核心指标账本</div>
+        <div class="flex flex-col gap-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="opacity-70">对 pH 影响：</span>
+            <span id="metric-ph" class="px-2 py-0.5 rounded font-bold bg-slate-700/60 text-slate-200">由自由 [H⁺] 决定</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="opacity-70">对 KH (总碱度)：</span>
+            <span id="metric-kh" class="px-2 py-0.5 rounded font-bold bg-slate-700/60 text-slate-200">缓冲防火墙厚度</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="opacity-70">对 GH (总硬度)：</span>
+            <span id="metric-gh" class="px-2 py-0.5 rounded font-bold bg-slate-700/60 text-slate-200">Ca²⁺/Mg²⁺ 决定</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practical Ecology & Pitfall Guide -->
+      <div class="lg:col-span-5 rounded-lg p-2.5 border detail-card" style="background-color: #131b29; border-color: #1e293b;">
+        <div class="text-[11px] uppercase tracking-wider opacity-65 mb-1">鱼缸实战生态解析与避坑指南</div>
+        <div id="detail-ecology" class="leading-relaxed opacity-90">
+          尝试点击顶栏【聚焦 VC 跌酸】查看纯抗坏血酸与抗坏血酸钠的本质区别；点击【M3 跌酸临界点】了解“换水氨毒陷阱”；或点击【B5 物理曝气】理解为什么爆氧只能治标、无法补回 KH。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast"
+       role="status"
+       aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-md">
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * Aquarium H+ Cycle & Acid Crash Knowledge Base
+     * =========================================================================
+     */
+    const DETAILS = {
+      T1: {
+        phase: '产酸端 · 强耗 KH',
+        type: 'src',
+        title: 'T1 硝化作用 — 鱼缸“跌酸”的头号长期推手',
+        equation: 'NH<sub>4</sub><sup>+</sup> + 2O<sub>2</sub> → NO<sub>3</sub><sup>−</sup> + H<sub>2</sub>O + 2H<sup>+</sup>',
+        ph: '↓ 持续降低（KH 耗尽后断崖暴跌）',
+        kh: '↓↓ 强力消耗（1mg 氨氮耗 7.14mg CaCO₃）',
+        gh: '— 基本不变',
+        ecology: '强过滤、高密度喂食、无水草的裸缸最容易跌酸！因为硝化系统越强大，把氨氮转成硝酸盐的效率越高，产出的 H⁺ 就越多。长期只补蒸发水不换水，KH 会被悄无声息耗干，最终一夜跌酸。'
+      },
+      T2: {
+        phase: '产酸端 · 重点高亮 · VC 三重跌酸',
+        type: 'vc',
+        title: 'T2 添加 VC（纯抗坏血酸）三重跌酸机制 vs 抗坏血酸钠',
+        equation: '① C<sub>6</sub>H<sub>8</sub>O<sub>6</sub> → C<sub>6</sub>H<sub>7</sub>O<sub>6</sub><sup>−</sup> + H<sup>+</sup><br/>② C<sub>6</sub>H<sub>8</sub>O<sub>6</sub> + HOCl → C<sub>6</sub>H<sub>6</sub>O<sub>6</sub> + H<sup>+</sup> + Cl<sup>−</sup> + H<sub>2</sub>O<br/>③ 过量 VC + O<sub>2</sub> ──异养菌──▶ CO<sub>2</sub> + 有机酸',
+        ph: '↓↓↓ 瞬间 + 延迟双重暴跌',
+        kh: '↓↓ 直接 + 氧化 + 发酵三重消耗',
+        gh: '— 基本不变',
+        ecology: '【避坑指南】纯 VC（L-抗坏血酸，pKa₁≈4.1）在鱼缸中性水中几乎 100% 解离吐出 H⁺，除氯时还会生成等效盐酸 (HCl)，过量更是异养菌的超级碳源导致浑水耗氧与二次产酸！若需除氯或抗应激，改用「抗坏血酸钠」(Sodium Ascorbate) 可直接省去第①步解离产酸，安全得多；即便如此也切忌过量投喂。'
+      },
+      T3: {
+        phase: '产酸端 · 消耗 KH',
+        type: 'src',
+        title: 'T3 腐殖质 / 厌氧发酵 / 水草泥离子交换',
+        equation: 'R-COOH → R-COO<sup>−</sup> + H<sup>+</sup><br/>Soil-(H)<sub>2</sub> + Ca<sup>2+</sup> → Soil-Ca + 2H<sup>+</sup>',
+        ph: '↓ 缓慢持续降低',
+        kh: '↓ 持续消耗',
+        gh: '↓ 水草泥/树脂会同步降低 GH',
+        ecology: '沉木、榄仁叶释放的腐殖酸属于弱有机酸；滤棉长期不洗、底砂死角堆积残饵会厌氧发酵产生乙酸/乳酸等挥发性脂肪酸 (VFA)；新水草泥则通过阳离子交换吸收 Ca²⁺/Mg²⁺ 并吐出 H⁺，前期降酸极猛，需注意监测 KH。'
+      },
+      T4: {
+        phase: '产酸端 · 消耗 KH',
+        type: 'src',
+        title: 'T4 水草/藻类吸收 NH₄⁺（阳离子同化泵酸）',
+        equation: 'NH<sub>4</sub><sup>+</sup>(水体) → 胞内同化 + H<sup>+</sup>(泵回水体)',
+        ph: '↓ 降低',
+        kh: '↓ 消耗（1 mol NH₄⁺ 耗 1 mol 碱度）',
+        gh: '— 基本不变',
+        ecology: '植物和藻类吸收带正电的 NH₄⁺ 时，为了维持细胞内外电荷平衡，必须向水中泵出等量带正电的 H⁺。它与底层 B3 吸收带负电的 NO₃⁻ 释放 OH⁻ 互为镜像，因此草缸中若以 NH₄⁺ 为主氮源会偏酸，以 NO₃⁻ 为主则偏碱。'
+      },
+      T5: {
+        phase: '产酸端 · 仅降 pH / 不耗 KH',
+        type: 'co2',
+        title: 'T5 呼吸作用 & 钢瓶 CO₂（碳酸可逆酸）',
+        equation: 'CO<sub>2</sub> + H<sub>2</sub>O ⇌ H<sub>2</sub>CO<sub>3</sub> ⇌ H<sup>+</sup> + HCO<sub>3</sub><sup>−</sup>',
+        ph: '↓ 明显降低（可逆）',
+        kh: '— 恒定不变！（1:1 同产 H⁺ 与 HCO₃⁻）',
+        gh: '— 基本不变',
+        ecology: '【核心概念辨析】很多鱼友误以为打钢瓶 CO₂ 会消耗 KH，这是错的！CO₂ 溶水电离时同时产生 1 个 H⁺ 和 1 个 HCO₃⁻，电荷抵消、总碱度 (KH) 纹丝不动。关掉 CO₂ 并爆氧后，pH 会迅速回弹到原位。'
+      },
+      M1: {
+        phase: '水体核心枢纽 · pH 决定池',
+        type: 'hub',
+        title: 'M1 水体自由 H⁺ 池 — pH 的对数暴击',
+        equation: 'pH = −lg[H<sup>+</sup>]   |   K<sub>w</sub> = [H<sup>+</sup>][OH<sup>−</sup>] = 10<sup>−14</sup>',
+        ph: '直接标尺（每降 1 单位，[H⁺] × 10）',
+        kh: '由 M2 缓冲池协同护航',
+        gh: '— 独立指标',
+        ecology: 'pH 是对数刻度：pH 从 7.0 跌到 6.0 酸度增加 10 倍，跌到 5.0 则是 100 倍！只要水里还有足够的 KH，新来的 H⁺ 会立刻被 HCO₃⁻ 结合掉，不会停留在自由 H⁺ 池里拉低 pH。'
+      },
+      M2: {
+        phase: '水体核心枢纽 · 防火墙',
+        type: 'hub',
+        title: 'M2 碳酸盐缓冲防火墙（KH / HCO₃⁻ 缓冲池）',
+        equation: 'H<sup>+</sup> + HCO<sub>3</sub><sup>−</sup> ⇌ H<sub>2</sub>CO<sub>3</sub> ⇌ CO<sub>2</sub>(aq) + H<sub>2</sub>O',
+        ph: '稳态保护（初期 pH 几乎不变）',
+        kh: '随非碳酸产酸暗中掉血',
+        gh: '— 独立指标',
+        ecology: 'KH 就像游戏里的“护盾值”，pH 是“血条”。平时硝化、VC、沉木不断打护盾（耗 KH），血条（pH）看起来很稳；一旦护盾清零，哪怕再加几滴酸，血条就会瞬间见底。建议常规观赏鱼缸保持 KH ≥ 2–3 dKH。'
+      },
+      M3: {
+        phase: '水体核心枢纽 · 极高危警报',
+        type: 'crash',
+        title: '⚠️ M3 跌酸临界点（KH → 0 崩塌与换水氨毒陷阱）',
+        equation: 'KH → 0 ⇒ pH &lt; 6.0 ⇒ 硝化停摆 + NH<sub>4</sub><sup>+</sup> 蓄积<br/>猛加碱/猛换水 ⇒ pH↑ ⇒ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> → NH<sub>3</sub>↑(剧毒)',
+        ph: '↓↓↓ 断崖式暴跌',
+        kh: '0（防火墙彻底归零）',
+        gh: '— 无直接保护作用',
+        ecology: '【致命避坑】跌酸缸里硝化菌已休眠，水里往往蓄积了大量低毒的 NH₄⁺。此时千万不要一次性换大水或猛加小苏打！pH 瞬间飙升会把原本温顺的 NH₄⁺ 瞬间转化为剧毒分子氨 (NH₃)，导致整缸鱼在几小时内翻肚！正确急救：先测氨氮 → 停食爆氧 → 少量多次换水/缓释补碱。'
+      },
+      B1: {
+        phase: '耗酸产碱端 · 补 KH / 消 H⁺',
+        type: 'snk',
+        title: 'B1 矿物质溶出 & 人工补碱（重建防火墙）',
+        equation: 'CaCO<sub>3</sub> + H<sup>+</sup> → Ca<sup>2+</sup> + HCO<sub>3</sub><sup>−</sup><br/>NaHCO<sub>3</sub> → Na<sup>+</sup> + HCO<sub>3</sub><sup>−</sup>',
+        ph: '↑ 温和回升并趋稳',
+        kh: '↑↑ 直接补充重建',
+        gh: '↑ 珊瑚骨/青龙石升 GH；小苏打不升 GH',
+        ecology: '珊瑚骨、贝壳在 pH 偏低时自动加速溶解，既吃掉 H⁺ 又补充 HCO₃⁻，是裸缸防跌酸的“自动稳压器”。使用小苏打 (NaHCO₃) 提 KH 时务必溶解后分多次缓慢滴加，单日提升不超过 1 dKH。'
+      },
+      B2: {
+        phase: '耗酸产碱端 · 补 KH / 产 OH⁻',
+        type: 'snk',
+        title: 'B2 反硝化作用（厌氧区生物回碱）',
+        equation: '5C(有机碳) + 4NO<sub>3</sub><sup>−</sup> + 4H<sup>+</sup> → 2N<sub>2</sub>↑ + 5CO<sub>2</sub> + 2H<sub>2</sub>O',
+        ph: '↑ 温和回升',
+        kh: '↑ 返还约 50% 硝化所耗碱度',
+        gh: '— 基本不变',
+        ecology: '硝化消耗 2 mol 碱度，反硝化能返还 1 mol 碱度！拥有厚底砂、活石或成熟厌氧滤材区的生态缸，不仅硝酸盐涨得慢，而且跌酸速度也比纯滴流/裸缸慢得多。'
+      },
+      B3: {
+        phase: '耗酸产碱端 · 补 KH / 产 OH⁻',
+        type: 'snk',
+        title: 'B3 水草/藻类吸收 NO₃⁻（阴离子同化产碱）',
+        equation: 'NO<sub>3</sub><sup>−</sup>(水体) → 胞内同化 + OH<sup>−</sup>(分泌回水体)',
+        ph: '↑ 温和升高',
+        kh: '↑ 补充碱度（1 mol NO₃⁻ 产 1 mol 碱度）',
+        gh: '— 基本不变',
+        ecology: '茂盛的水草缸和海缸藻缸不仅能吃掉 NO₃⁻，还能通过分泌 OH⁻ 持续中和硝化产生的 H⁺，天然抵消大部分跌酸压力。注意氨化作用 (NH₃ + H⁺ → NH₄⁺) 虽暂耗 1 H⁺，但随后的硝化会吐出 2 H⁺，总账仍净产 1 H⁺。'
+      },
+      B4: {
+        phase: '耗酸产碱端 · 升 pH / 可产 OH⁻',
+        type: 'snk',
+        title: 'B4 光合作用吸 CO₂ & 生物脱钙',
+        equation: '常规：H<sup>+</sup> + HCO<sub>3</sub><sup>−</sup> → CO<sub>2</sub>(固定) + H<sub>2</sub>O<br/>脱钙：HCO<sub>3</sub><sup>−</sup> → CO<sub>2</sub>(固定) + OH<sup>−</sup> (叶面析出 CaCO<sub>3</sub>)',
+        ph: '↑ 白天明显升高',
+        kh: '常规不变；生物脱钙会因 CaCO₃ 沉淀消耗 KH',
+        gh: '生物脱钙会同步消耗 Ca²⁺ (降 GH)',
+        ecology: '光照强烈且未打 CO₂ 的水草缸，水草为了抢碳会直接拆解 HCO₃⁻ 并吐出 OH⁻，使叶面局部 pH 飙升到 9–10，析出粗糙的白色碳酸钙水垢（生物脱钙）。'
+      },
+      B5: {
+        phase: '耗酸产碱端 · 排 CO₂ / 救可逆酸',
+        type: 'air',
+        title: 'B5 物理曝气 / 爆氧脱气（治标不治本的辨析）',
+        equation: 'H<sub>2</sub>CO<sub>3</sub>(aq) ──曝气扰动──▶ H<sub>2</sub>O + CO<sub>2</sub>↑(空气)',
+        ph: '↑ 排出过量 CO₂ 后迅速回升',
+        kh: '— 绝对不会增加 KH！',
+        gh: '— 基本不变',
+        ecology: '【实战辨析】鱼缸偏酸时爆氧确实能让 pH 往上走一点，因为赶跑了溶解的 CO₂；但爆氧绝对不能让已经被硝化菌或 VC 吃掉的 KH 凭空长回来！如果 KH 已经归零，停氧后 pH 照样会再次跌穿，必须靠换水或补碱解决根本问题。'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * State & DOM Elements
+     * =========================================================================
+     */
+    const state = {
+      theme: 'dark',
+      focus: 'all',
+      showBadges: true,
+      pinnedId: null
+    };
+
+    const svgEl = document.getElementById('flowchart-svg');
+    const bodyEl = document.body;
+    const toolbarBar = document.getElementById('toolbar-bar');
+    const filterRowBorder = document.getElementById('filter-row-border');
+    const canvasShell = document.getElementById('canvas-shell');
+    const detailPanel = document.getElementById('detail-panel');
+    const detailHeaderBorder = document.getElementById('detail-header-border');
+    const detailCards = document.querySelectorAll('.detail-card');
+
+    const btnTheme = document.getElementById('btn-theme');
+    const labelTheme = document.getElementById('label-theme');
+    const iconTheme = document.getElementById('icon-theme');
+    const btnBadges = document.getElementById('btn-badges');
+    const labelBadges = document.getElementById('label-badges');
+    const btnExportPng = document.getElementById('btn-export-png');
+    const btnExportSvg = document.getElementById('btn-export-svg');
+    const focusBtns = document.querySelectorAll('.focus-btn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+
+    function showToast(message, variant = 'info') {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastEl.textContent = message;
+      toastEl.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-md toast-visible';
+
+      if (variant === 'error') {
+        toastEl.style.backgroundColor = state.theme === 'dark' ? 'rgba(127, 29, 29, 0.94)' : 'rgba(254, 226, 226, 0.98)';
+        toastEl.style.borderColor = '#ef4444';
+        toastEl.style.color = state.theme === 'dark' ? '#fecaca' : '#991b1b';
+      } else {
+        toastEl.style.backgroundColor = state.theme === 'dark' ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.98)';
+        toastEl.style.borderColor = state.theme === 'dark' ? '#34d399' : '#059669';
+        toastEl.style.color = state.theme === 'dark' ? '#d1fae5' : '#065f46';
+      }
+
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2800);
+    }
+
+    function updateFocusButtons() {
+      const isDark = state.theme === 'dark';
+      focusBtns.forEach(btn => {
+        const key = btn.getAttribute('data-focus');
+        const active = state.focus === key;
+        if (active) {
+          if (key === 'sources') {
+            btn.style.backgroundColor = isDark ? '#4c0519' : '#ffe4e6';
+            btn.style.borderColor = '#f43f5e';
+            btn.style.color = isDark ? '#fda4af' : '#9f1239';
+          } else if (key === 'vc') {
+            btn.style.backgroundColor = isDark ? '#451a03' : '#fef3c7';
+            btn.style.borderColor = '#f59e0b';
+            btn.style.color = isDark ? '#fde68a' : '#92400e';
+          } else if (key === 'buffer') {
+            btn.style.backgroundColor = isDark ? '#2e1065' : '#ede9fe';
+            btn.style.borderColor = '#8b5cf6';
+            btn.style.color = isDark ? '#ddd6fe' : '#5b21b6';
+          } else if (key === 'sinks') {
+            btn.style.backgroundColor = isDark ? '#064e3b' : '#d1fae5';
+            btn.style.borderColor = '#10b981';
+            btn.style.color = isDark ? '#a7f3d0' : '#065f46';
+          } else {
+            btn.style.backgroundColor = isDark ? '#1e293b' : '#0f172a';
+            btn.style.borderColor = isDark ? '#64748b' : '#0f172a';
+            btn.style.color = '#ffffff';
+          }
+        } else {
+          btn.style.backgroundColor = isDark ? '#131b29' : '#f8fafc';
+          btn.style.borderColor = isDark ? '#334155' : '#cbd5e1';
+          btn.style.color = isDark ? '#cbd5e1' : '#475569';
+        }
+      });
+    }
+
+    function applyFocus(focusKey) {
+      state.focus = focusKey;
+      svgEl.classList.remove('focus-sources', 'focus-vc', 'focus-buffer', 'focus-sinks');
+      if (focusKey !== 'all') {
+        svgEl.classList.add('focus-' + focusKey);
+      }
+      updateFocusButtons();
+
+      // Auto-display VC detailed breakdown when clicking "聚焦 VC 跌酸"
+      if (focusKey === 'vc') {
+        interactiveItems.forEach(el => el.classList.remove('is-selected'));
+        const vcNode = svgEl.querySelector('[data-id="T2"]');
+        if (vcNode) vcNode.classList.add('is-selected');
+        state.pinnedId = 'T2';
+        renderDetail('T2');
+      }
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const isDark = theme === 'dark';
+
+      svgEl.classList.toggle('theme-dark', isDark);
+      svgEl.classList.toggle('theme-light', !isDark);
+
+      bodyEl.classList.toggle('app-dark', isDark);
+      bodyEl.classList.toggle('app-light', !isDark);
+
+      const panelBg = isDark ? '#0f1520' : '#ffffff';
+      const panelBorder = isDark ? '#1e293b' : '#cbd5e1';
+      const cardBg = isDark ? '#131b29' : '#f8fafc';
+      const cardBorder = isDark ? '#1e293b' : '#e2e8f0';
+
+      toolbarBar.style.backgroundColor = panelBg;
+      toolbarBar.style.borderColor = panelBorder;
+      filterRowBorder.style.borderColor = cardBorder;
+
+      canvasShell.style.backgroundColor = isDark ? '#0d1117' : '#ffffff';
+      canvasShell.style.borderColor = panelBorder;
+
+      detailPanel.style.backgroundColor = panelBg;
+      detailPanel.style.borderColor = panelBorder;
+      detailHeaderBorder.style.borderColor = cardBorder;
+
+      detailCards.forEach(card => {
+        card.style.backgroundColor = cardBg;
+        card.style.borderColor = cardBorder;
+      });
+
+      const secStyle = isDark
+        ? { bg: '#182234', border: '#334155', color: '#e2e8f0' }
+        : { bg: '#f1f5f9', border: '#cbd5e1', color: '#0f172a' };
+
+      [btnTheme, btnBadges].forEach(btn => {
+        btn.style.backgroundColor = secStyle.bg;
+        btn.style.borderColor = secStyle.border;
+        btn.style.color = secStyle.color;
+      });
+
+      if (isDark) {
+        labelTheme.textContent = '纯白论文风 (Light)';
+        iconTheme.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+      } else {
+        labelTheme.textContent = '深色学术风 (Dark)';
+        iconTheme.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+
+      updateFocusButtons();
+      renderDetail(state.pinnedId);
+    }
+
+    function renderDetail(itemId) {
+      const badgeEl = document.getElementById('detail-phase-badge');
+      const titleEl = document.getElementById('detail-title');
+      const eqEl = document.getElementById('detail-equation');
+      const phEl = document.getElementById('metric-ph');
+      const khEl = document.getElementById('metric-kh');
+      const ghEl = document.getElementById('metric-gh');
+      const ecoEl = document.getElementById('detail-ecology');
+      const pinEl = document.getElementById('detail-pin-status');
+      const isDark = state.theme === 'dark';
+
+      if (!itemId || !DETAILS[itemId]) {
+        badgeEl.textContent = '总览与操作提示';
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-900 border border-violet-300';
+        titleEl.textContent = '点击图中任意模块查看完整化学反应式、pH / KH / GH 影响账本及鱼缸实战解析';
+        eqEl.innerHTML = 'H<sup>+</sup> + HCO<sub>3</sub><sup>−</sup> ⇌ H<sub>2</sub>CO<sub>3</sub> ⇌ CO<sub>2</sub>(aq) + H<sub>2</sub>O';
+        eqEl.style.color = isDark ? '#d8b4fe' : '#6d28d9';
+        phEl.textContent = '由自由 [H⁺] 决定';
+        khEl.textContent = '缓冲防火墙厚度';
+        ghEl.textContent = 'Ca²⁺/Mg²⁺ 决定';
+        ecoEl.textContent = '尝试点击顶栏【聚焦 VC 跌酸】查看纯抗坏血酸与抗坏血酸钠的本质区别；点击【M3 跌酸临界点】了解“换水氨毒陷阱”；或点击【B5 物理曝气】理解为什么爆氧只能治标、无法补回 KH。';
+        pinEl.textContent = '点击节点可锁定，再次点击取消';
+        return;
+      }
+
+      const d = DETAILS[itemId];
+      badgeEl.textContent = d.phase;
+
+      if (d.type === 'src') {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300';
+        eqEl.style.color = isDark ? '#fda4af' : '#be123c';
+      } else if (d.type === 'vc' || d.type === 'crash') {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        eqEl.style.color = isDark ? '#fcd34d' : '#b45309';
+      } else if (d.type === 'co2' || d.type === 'air') {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-300';
+        eqEl.style.color = isDark ? '#7dd3fc' : '#0369a1';
+      } else if (d.type === 'hub') {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-900 border border-violet-300';
+        eqEl.style.color = isDark ? '#d8b4fe' : '#6d28d9';
+      } else {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        eqEl.style.color = isDark ? '#6ee7b7' : '#047857';
+      }
+
+      titleEl.textContent = d.title;
+      eqEl.innerHTML = d.equation;
+      phEl.textContent = d.ph;
+      khEl.textContent = d.kh;
+      ghEl.textContent = d.gh;
+      ecoEl.textContent = d.ecology;
+      pinEl.textContent = state.pinnedId === itemId
+        ? '已锁定该节点（再次点击或点空白处取消）'
+        : '点击可锁定当前节点';
+    }
+
+    /**
+     * Build self-contained standalone SVG matching active theme & focus
+     */
+    function buildStandaloneSvgString() {
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+      clone.setAttribute('width', '1560');
+      clone.setAttribute('height', '980');
+
+      clone.querySelectorAll('.selection-ring').forEach(el => el.remove());
+      clone.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+
+      const origNodes = svgEl.querySelectorAll('*');
+      const cloneNodes = clone.querySelectorAll('*');
+      const styleProps = ['fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-width', 'opacity', 'display'];
+
+      for (let i = 0; i < origNodes.length && i < cloneNodes.length; i++) {
+        const orig = origNodes[i];
+        const target = cloneNodes[i];
+        const tag = orig.tagName.toLowerCase();
+        if (['style', 'defs', 'lineargradient', 'radialgradient', 'stop', 'pattern', 'filter', 'fedropshadow', 'marker'].includes(tag)) {
+          continue;
+        }
+        const computed = window.getComputedStyle(orig);
+        styleProps.forEach(prop => {
+          const val = computed.getPropertyValue(prop);
+          if (val && val !== 'none' && val !== 'auto' && val !== '') {
+            if ((prop === 'fill' || prop === 'stroke') && orig.getAttribute(prop) && orig.getAttribute(prop).startsWith('url(')) {
+              return;
+            }
+            if (prop === 'display' && val === 'none') {
+              target.setAttribute('display', 'none');
+            } else if (prop !== 'display') {
+              target.style.setProperty(prop, val);
+            }
+          }
+        });
+      }
+
+      const serializer = new XMLSerializer();
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+    }
+
+    function triggerDownload(url, filename) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportVectorSvg() {
+      try {
+        const svgString = buildStandaloneSvgString();
+        const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, '鱼缸氢离子动态平衡与跌酸机理全景图.svg');
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('已导出矢量文件：鱼缸氢离子动态平衡与跌酸机理全景图.svg');
+      } catch (err) {
+        console.error('SVG export failed:', err);
+        showToast('矢量 SVG 导出失败，请重试', 'error');
+      }
+    }
+
+    function exportHighResPng() {
+      try {
+        showToast('正在渲染 3× 超清 PNG (4680×2940)...');
+        const svgString = buildStandaloneSvgString();
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = 3;
+            const width = 1560;
+            const height = 980;
+            const canvas = document.createElement('canvas');
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = state.theme === 'dark' ? '#0d1117' : '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            if (canvas.toBlob) {
+              canvas.toBlob(blob => {
+                if (!blob) {
+                  triggerDownload(canvas.toDataURL('image/png'), '鱼缸氢离子动态平衡与跌酸机理全景图.png');
+                  showToast('已导出 3× 超清 PNG (4680×2940)');
+                  return;
+                }
+                const url = URL.createObjectURL(blob);
+                triggerDownload(url, '鱼缸氢离子动态平衡与跌酸机理全景图.png');
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('已导出 3× 超清 PNG (4680×2940)');
+              }, 'image/png');
+            } else {
+              triggerDownload(canvas.toDataURL('image/png'), '鱼缸氢离子动态平衡与跌酸机理全景图.png');
+              showToast('已导出 3× 超清 PNG (4680×2940)');
+            }
+          } catch (canvasErr) {
+            console.error('Canvas PNG render failed:', canvasErr);
+            showToast('PNG 渲染失败，建议先导出矢量 SVG', 'error');
+          }
+        };
+        img.onerror = () => {
+          showToast('SVG 转绘 PNG 失败，请改用矢量 SVG 导出', 'error');
+        };
+        img.src = svgDataUrl;
+      } catch (err) {
+        console.error('PNG export failed:', err);
+        showToast('PNG 导出异常，请重试', 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * Event Wiring
+     * =========================================================================
+     */
+    btnTheme.addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    btnBadges.addEventListener('click', () => {
+      state.showBadges = !state.showBadges;
+      svgEl.classList.toggle('hide-badges', !state.showBadges);
+      labelBadges.textContent = state.showBadges ? '隐藏 KH 账本角标' : '显示 KH 账本角标';
+    });
+
+    focusBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyFocus(btn.getAttribute('data-focus'));
+      });
+    });
+
+    btnExportPng.addEventListener('click', exportHighResPng);
+    btnExportSvg.addEventListener('click', exportVectorSvg);
+
+    const interactiveItems = svgEl.querySelectorAll('.interactive-item');
+    interactiveItems.forEach(item => {
+      const id = item.getAttribute('data-id');
+
+      item.addEventListener('mouseenter', () => {
+        if (!state.pinnedId) renderDetail(id);
+      });
+
+      item.addEventListener('mouseleave', () => {
+        if (!state.pinnedId) renderDetail(null);
+      });
+
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.pinnedId === id) {
+          state.pinnedId = null;
+          item.classList.remove('is-selected');
+          renderDetail(null);
+        } else {
+          interactiveItems.forEach(el => el.classList.remove('is-selected'));
+          state.pinnedId = id;
+          item.classList.add('is-selected');
+          renderDetail(id);
+        }
+      });
+
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          item.click();
+        }
+      });
+    });
+
+    svgEl.addEventListener('click', () => {
+      if (state.pinnedId) {
+        state.pinnedId = null;
+        interactiveItems.forEach(el => el.classList.remove('is-selected'));
+        renderDetail(null);
+      }
+    });
+
+    // Initial render
+    applyTheme('dark');
+    applyFocus('all');
+  </script>
+</body>
+</html>

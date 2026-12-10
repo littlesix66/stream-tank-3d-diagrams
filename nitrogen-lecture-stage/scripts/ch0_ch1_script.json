@@ -1,0 +1,295 @@
+{
+  "project": "鱼缸氮循环-长科普口播",
+  "chapters_included": ["ch0", "ch1"],
+  "chapters_meta": [
+    { "id": "ch0", "label": "00 读图指南" },
+    { "id": "ch1", "label": "01 源头氨化" },
+    { "id": "ch2", "label": "02 有氧硝化" },
+    { "id": "ch3", "label": "03 开缸实操" },
+    { "id": "ch4", "label": "04 生物同化" },
+    { "id": "ch5", "label": "05 厌氧反硝化" },
+    { "id": "ch6", "label": "06 实战总结" }
+  ],
+  "segments": [
+    {
+      "id": "c0_01",
+      "chapter": "ch0",
+      "text": "大家好，我是小六。",
+      "sub_html": "大家好，我是小六。",
+      "language": "Chinese",
+      "gap_ms": 320,
+      "focus": "all",
+      "camera": { "cx": 820, "cy": 530, "zoom": 1.0 },
+      "highlights": [],
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c0_02",
+      "chapter": "ch0",
+      "text": "之前发过一期硝化系统的短视频，很多朋友说太快，没看懂在讲什么。",
+      "sub_html": "之前发过一期硝化系统的短视频，很多朋友说太快、没看懂在讲什么。",
+      "language": "Chinese",
+      "gap_ms": 340,
+      "focus": "all",
+      "camera": { "cx": 820, "cy": 530, "zoom": 1.02 },
+      "highlights": [],
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c0_03",
+      "chapter": "ch0",
+      "text": "这次我找 Gemini 把整套流程重新画成眼前这张完整图，做一个不跳步的长科普，把每一步和日常养鱼的关系一次讲透。",
+      "sub_html": "这次我找 Gemini 把整套流程重新画成眼前这张完整图，做一个<span class=\"hl-ox\">不跳步的长科普</span>，把每一步和养鱼的关系一次讲透。",
+      "language": "Chinese",
+      "gap_ms": 520,
+      "focus": "all",
+      "camera": { "cx": 820, "cy": 530, "zoom": 1.04 },
+      "highlights": [],
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c0_04",
+      "chapter": "ch0",
+      "text": "先花二十秒看懂图的结构，整张图分三层。",
+      "sub_html": "先花 20 秒看懂图的结构：整张图分三层。",
+      "language": "Chinese",
+      "gap_ms": 300,
+      "focus": "all",
+      "camera": { "cx": 820, "cy": 530, "zoom": 1.0 },
+      "highlights": [],
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c0_05",
+      "chapter": "ch0",
+      "text": "中间琥珀色是氧化部分，负责把剧毒解毒成低毒。",
+      "sub_html": "中间琥珀色是<span class=\"hl-ox\">氧化部分</span>，负责把剧毒解毒成低毒。",
+      "language": "Chinese",
+      "gap_ms": 320,
+      "focus": "oxidation",
+      "camera": { "cx": 820, "cy": 575, "zoom": 1.12 },
+      "highlights": [],
+      "flows": ["o1", "o2", "o3", "o4", "o5"],
+      "callout": {
+        "type": "zone_tag",
+        "accent": "ox",
+        "title": "中层 · 氧化（硝化）",
+        "body": "应急解毒：剧毒氨 / 亚盐 → 低毒硝酸盐"
+      }
+    },
+    {
+      "id": "c0_06",
+      "chapter": "ch0",
+      "text": "上面绿色是同化部分，是水草、藻类和细菌把氮吃进身体。",
+      "sub_html": "上面绿色是<span class=\"hl-as\">同化部分</span>，是水草、藻类和细菌把氮吃进身体。",
+      "language": "Chinese",
+      "gap_ms": 320,
+      "focus": "assimilation",
+      "camera": { "cx": 820, "cy": 250, "zoom": 1.12 },
+      "highlights": [],
+      "flows": ["a1", "a2", "a3", "a4"],
+      "callout": {
+        "type": "zone_tag",
+        "accent": "as",
+        "title": "顶层 · 同化（生物合成）",
+        "body": "水草 / 藻类 / 异养菌把无机氮变成生物体"
+      }
+    },
+    {
+      "id": "c0_07",
+      "chapter": "ch0",
+      "text": "下面蓝色是还原部分，在缺氧角落把硝酸盐变成氮气排出去。",
+      "sub_html": "下面蓝色是<span class=\"hl-red\">还原部分</span>，在缺氧角落把硝酸盐变成氮气排出去。",
+      "language": "Chinese",
+      "gap_ms": 480,
+      "focus": "reduction",
+      "camera": { "cx": 820, "cy": 890, "zoom": 1.12 },
+      "highlights": [],
+      "flows": ["r1", "r2", "r3", "r4"],
+      "callout": {
+        "type": "zone_tag",
+        "accent": "red",
+        "title": "底层 · 还原（反硝化）",
+        "body": "缺氧环境：硝酸盐逐级还原为氮气逸出"
+      }
+    },
+    {
+      "id": "c0_08",
+      "chapter": "ch0",
+      "text": "每个框右上角的数字是氮的化合价，把它当状态刻度看就行。",
+      "sub_html": "每个框右上角的数字是氮的<span class=\"hl-ox\">化合价</span>，把它当状态刻度看就行。",
+      "language": "Chinese",
+      "gap_ms": 300,
+      "focus": "oxidation",
+      "camera": { "cx": 1020, "cy": 585, "zoom": 1.44 },
+      "highlights": ["node-ox-nh4", "node-ox-nh2oh", "node-ox-no2", "node-ox-no3"],
+      "pulse_valence": true,
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c0_09",
+      "chapter": "ch0",
+      "text": "数字往上升，代表氧化，通常耗氧；往下降，代表还原，需要耗能或者电子。",
+      "sub_html": "数字往上升 = <span class=\"hl-ox\">氧化（通常耗氧）</span>；往下降 = <span class=\"hl-red\">还原（需耗能或电子）</span>。",
+      "language": "Chinese",
+      "gap_ms": 480,
+      "focus": "oxidation",
+      "camera": { "cx": 1020, "cy": 605, "zoom": 1.38 },
+      "highlights": ["node-ox-nh4", "node-ox-nh2oh", "node-ox-no2", "node-ox-no3"],
+      "pulse_valence": true,
+      "flows": [],
+      "callout": {
+        "type": "valence_guide"
+      }
+    },
+    {
+      "id": "c0_10",
+      "chapter": "ch0",
+      "text": "下面跟着一粒鱼粮的去向，从中间层看起。",
+      "sub_html": "下面跟着一粒鱼粮的去向，从中间层看起。",
+      "language": "Chinese",
+      "gap_ms": 720,
+      "focus": "oxidation",
+      "camera": { "cx": 420, "cy": 545, "zoom": 1.75 },
+      "highlights": ["node-ox-protein"],
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c1_01",
+      "chapter": "ch1",
+      "text": "起点在中层最左边，蛋白质。",
+      "sub_html": "起点在中层最左边：<span class=\"hl-ox\">蛋白质</span>。",
+      "language": "Chinese",
+      "gap_ms": 280,
+      "focus": "oxidation",
+      "camera": { "cx": 330, "cy": 545, "zoom": 2.05 },
+      "highlights": ["node-ox-protein"],
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c1_02",
+      "chapter": "ch1",
+      "text": "残饵、鱼便、烂叶都属于这一类，化合价主要在负三。只要它们泡在水循环里，分解就已经开始了。",
+      "sub_html": "残饵、鱼便、烂叶都属此类（化合价主要 -3），只要泡在水循环里，分解就开始了。",
+      "language": "Chinese",
+      "gap_ms": 380,
+      "focus": "oxidation",
+      "camera": { "cx": 330, "cy": 545, "zoom": 2.08 },
+      "highlights": ["node-ox-protein"],
+      "pulse_valence": true,
+      "flows": [],
+      "callout": null
+    },
+    {
+      "id": "c1_03",
+      "chapter": "ch1",
+      "text": "第一步，水体里的分解菌分泌蛋白酶，把蛋白质变性、断肽键，拆成小分子氨基酸。",
+      "sub_html": "第一步：分解菌分泌蛋白酶，把蛋白质<span class=\"hl-ox\">变性、断肽键</span>，拆成小分子<span class=\"hl-ox\">氨基酸</span>。",
+      "language": "Chinese",
+      "gap_ms": 380,
+      "focus": "oxidation",
+      "camera": { "cx": 365, "cy": 545, "zoom": 2.08 },
+      "highlights": ["node-ox-protein", "node-ox-aa"],
+      "flows": ["o1"],
+      "callout": null
+    },
+    {
+      "id": "c1_04",
+      "chapter": "ch1",
+      "text": "第二步，腐生菌和氨化菌吃掉氨基酸，做呼吸脱氨基来换取能量。",
+      "sub_html": "第二步：腐生菌 / 氨化菌吃掉氨基酸，做<span class=\"hl-ox\">呼吸脱氨基</span>来换取能量。",
+      "language": "Chinese",
+      "gap_ms": 320,
+      "focus": "oxidation",
+      "camera": { "cx": 510, "cy": 545, "zoom": 2.08 },
+      "highlights": ["node-ox-aa", "node-ox-nh4"],
+      "flows": ["o2"],
+      "callout": null
+    },
+    {
+      "id": "c1_05",
+      "chapter": "ch1",
+      "text": "用不完的氨基直接排进水里，变成溶于水的铵根离子。化合价依然是负三，但固体垃圾已经变成了瞬间扩散到整缸的无机氮。",
+      "sub_html": "用不完的氨基排入水体变成 <span class=\"hl-ox\">NH<sub>4</sub><sup>+</sup>（铵根离子）</span>——化合价仍为 -3，固体垃圾已化作全缸扩散的无机氮。",
+      "language": "Chinese",
+      "gap_ms": 460,
+      "focus": "oxidation",
+      "camera": { "cx": 580, "cy": 545, "zoom": 2.12 },
+      "highlights": ["node-ox-nh4"],
+      "pulse_valence": true,
+      "flows": ["o2"],
+      "callout": null
+    },
+    {
+      "id": "c1_06",
+      "chapter": "ch1",
+      "text": "这里有一个玩家最容易吃亏的细节：水里的铵根和分子氨，一直在互相转化。",
+      "sub_html": "这里有一个玩家最容易吃亏的细节：水里的 <span class=\"hl-ox\">NH<sub>4</sub><sup>+</sup></span> 和 <span class=\"hl-danger\">NH<sub>3</sub>（分子氨）</span> 一直在互相转化。",
+      "language": "Chinese",
+      "gap_ms": 320,
+      "focus": "oxidation",
+      "camera": { "cx": 885, "cy": 550, "zoom": 2.05 },
+      "highlights": ["node-ox-nh4"],
+      "flows": [],
+      "callout": {
+        "type": "ammonia_eq",
+        "stage": 1
+      }
+    },
+    {
+      "id": "c1_07",
+      "chapter": "ch1",
+      "text": "铵根毒性相对温和，真正穿透鱼鳃、烧伤鳃丝和神经的，是分子氨。",
+      "sub_html": "铵根（NH<sub>4</sub><sup>+</sup>）毒性相对温和；真正穿透鱼鳃、烧伤鳃丝和神经的是<span class=\"hl-danger\">分子氨（NH<sub>3</sub>）</span>。",
+      "language": "Chinese",
+      "gap_ms": 340,
+      "focus": "oxidation",
+      "camera": { "cx": 885, "cy": 550, "zoom": 2.05 },
+      "highlights": ["node-ox-nh4"],
+      "flows": [],
+      "callout": {
+        "type": "ammonia_eq",
+        "stage": 2
+      }
+    },
+    {
+      "id": "c1_08",
+      "chapter": "ch1",
+      "text": "决定两者比例的开关就两个：水温和 pH。水温越高、水越偏碱，剧毒分子氨的比例就越高。",
+      "sub_html": "决定两者比例的两个开关：<span class=\"hl-danger\">水温越高</span>、<span class=\"hl-danger\">pH 越偏碱</span> → 剧毒 NH<sub>3</sub> 比例越高。",
+      "language": "Chinese",
+      "gap_ms": 360,
+      "focus": "oxidation",
+      "camera": { "cx": 885, "cy": 550, "zoom": 2.05 },
+      "highlights": ["node-ox-nh4"],
+      "flows": [],
+      "callout": {
+        "type": "ammonia_eq",
+        "stage": 3
+      }
+    },
+    {
+      "id": "c1_09",
+      "chapter": "ch1",
+      "text": "这也是夏天高温天或者碱性水缸里，多喂一口或者漏捞一条死鱼，一夜就容易整缸暴毙的原因。",
+      "sub_html": "这也是夏天高温或碱性水缸里，多喂一口或漏捞一条死鱼，一夜就容易整缸暴毙的原因。",
+      "language": "Chinese",
+      "gap_ms": 700,
+      "focus": "oxidation",
+      "camera": { "cx": 885, "cy": 550, "zoom": 2.05 },
+      "highlights": ["node-ox-nh4"],
+      "flows": [],
+      "callout": {
+        "type": "ammonia_eq",
+        "stage": 4
+      }
+    }
+  ]
+}

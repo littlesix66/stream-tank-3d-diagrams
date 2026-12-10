@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>溪流缸 3D 建模与水族水化学交互原理图 | Stream Tank 3D & Diagrams</title>
+  <style>
+    :root {
+      --bg: #071014;
+      --card: #0e1b22;
+      --border: #1e3542;
+      --text: #e6f1f5;
+      --muted: #8ea7b5;
+      --accent: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #0d2633 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding: 48px 20px 64px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { margin-bottom: 40px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin-bottom: 10px; }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 760px; }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 34px 0 16px;
+      color: #cfe4ee;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .card h3 { font-size: 17px; margin-bottom: 8px; color: #f8fafc; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #06131a;
+      background: var(--accent);
+      padding: 9px 15px;
+      border-radius: 8px;
+      width: fit-content;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .preview-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .preview-strip img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Open Source Aquarium Engineering &amp; Science</div>
+      <h1>原生溪流缸 3D 建模 &amp; 水化学交互原理图</h1>
+      <p class="subtitle">
+        包含 120×40×40 cm 原生溪流缸程序化 Blender 建模、免依赖 WebGL 360° 实时交互视图，以及鱼缸氮循环、氢离子 (H⁺) 跌酸机理全景流程图。所有网页均可在浏览器直接交互体验。
+      </p>
+    </header>
+
+    <h2>1. 实时 WebGL 360° 鱼缸交互模型</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">动态环流 · 推荐体验</span>
+          <h3>周转箱滴滤 + 动态环流版 360°</h3>
+          <p>支持水速调节、箱体透视开关、环流示踪粒子、气泡与水面波纹、苦草摇曳实时演示。</p>
+        </div>
+        <a class="btn" href="./blender-stream-tank/stream_tank_dynamic_360.html">打开动态 360° 视图 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">过滤结构展示</span>
+          <h3>周转箱滴滤静态版 360°</h3>
+          <p>完整展示左侧三层 PP 周转箱滴滤、2020 铝型材架、右后砂坑水泵与后移鸭嘴出水口结构。</p>
+        </div>
+        <a class="btn" href="./blender-stream-tank/stream_tank_filtered_360.html">打开过滤版 360° →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">V3 纯生态版</span>
+          <h3>纯水下硬景与生态版 360°</h3>
+          <p>61.8% 黄金分割马蹄形石组与开阔河沙湾，零外部管件，聚焦水下造景与底床梯度。</p>
+        </div>
+        <a class="btn" href="./blender-stream-tank/stream_tank_360.html">打开纯生态 360° →</a>
+      </div>
+    </div>
+
+    <h2>2. 鱼缸水化学交互原理图</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">Nitrogen Cycle</span>
+          <h3>鱼缸氮循环全景原理流程图</h3>
+          <p>完整梳理氨化、硝化（氧化）、同化（生物合成）与反硝化（还原）全路径及化学方程式。</p>
+        </div>
+        <a class="btn" href="./diagrams/nitrogen-cycle/index.html">查看氮循环原理图 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">pH &amp; KH Buffer</span>
+          <h3>氢离子 (H⁺) 动态平衡与“跌酸”机理图</h3>
+          <p>拆解硝化产酸、碳酸盐缓冲体系（KH）、CO₂ 溶解与水体 pH 崩塌（跌酸）的动力学机制。</p>
+        </div>
+        <a class="btn" href="./diagrams/acid-crash-ph/index.html">查看跌酸机理图 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">Lecture Stage</span>
+          <h3>氮循环长科普可控演示舞台</h3>
+          <p>基于原理图抽取的 1920×1080 确定性教学演示舞台，可用于自动化分镜与长视频渲染。</p>
+        </div>
+        <a class="btn" href="./nitrogen-lecture-stage/stage/stage.html">打开教学演示舞台 →</a>
+      </div>
+    </div>
+
+    <h2>3. Cycles 渲染预览</h2>
+    <div class="preview-strip">
+      <img src="./blender-stream-tank/renders/Cam1_Front.png" alt="V3 纯生态正面视图" loading="lazy" />
+      <img src="./blender-stream-tank/renders_filtered/Cam1_FrontWide.png" alt="周转箱滴滤全景" loading="lazy" />
+      <img src="./blender-stream-tank/renders_filtered/Cam2_FilterDetail.png" alt="三层周转箱滴滤细节" loading="lazy" />
+      <img src="./blender-stream-tank/renders_filtered/Cam3_RightIntake.png" alt="右后砂坑水泵细节" loading="lazy" />
+    </div>
+
+    <footer>
+      源码与 Blender Python 建模脚本仓库：<a href="https://github.com/littlesix66/stream-tank-3d-diagrams">github.com/littlesix66/stream-tank-3d-diagrams</a> · MIT License
+    </footer>
+  </div>
+</body>
+</html>

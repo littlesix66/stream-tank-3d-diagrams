@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鱼缸氮循环全景：氧化（硝化）、同化（生物合成）与还原（反硝化）原理流程图</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.app-dark {
+      background-color: #070a0f;
+      color: #e2e8f0;
+    }
+
+    body.app-light {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .canvas-shell {
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-visible {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="app-dark min-h-screen flex flex-col items-center px-3 py-4 sm:px-5 sm:py-5 antialiased selection:bg-emerald-500/30">
+
+  <!-- Top Control Toolbar -->
+  <header id="toolbar-bar"
+          class="w-full max-w-[1640px] mb-3 flex flex-col gap-2.5 px-3.5 py-3 rounded-xl border transition-colors duration-200"
+          style="background-color: #0f1520; border-color: #1e293b;">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"></span>
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]"></span>
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]"></span>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight">
+          鱼缸氮循环全景矢量图
+          <span class="hidden lg:inline font-normal text-xs ml-1.5 opacity-65">三层零交叉布局 · 同化 / 氧化 / 还原 · 全价态标注</span>
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Theme Toggle -->
+        <button id="btn-theme" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-all cursor-pointer active:scale-[0.98]">
+          <svg id="icon-theme" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span id="label-theme">纯白论文风 (Light)</span>
+        </button>
+
+        <!-- Molecule Diagrams Toggle -->
+        <button id="btn-molecules" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-all cursor-pointer active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="12" r="3.5"></circle>
+            <circle cx="16" cy="12" r="3.5"></circle>
+            <line x1="11.2" y1="11" x2="12.8" y2="11"></line>
+            <line x1="11.2" y1="13" x2="12.8" y2="13"></line>
+          </svg>
+          <span id="label-molecules">隐藏分子结构图</span>
+        </button>
+
+        <!-- Export 3x PNG -->
+        <button id="btn-export-png" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-600 hover:bg-amber-500 text-white border border-amber-500/60 shadow-sm transition-all cursor-pointer active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>导出 3× 高清 PNG</span>
+        </button>
+
+        <!-- Export SVG -->
+        <button id="btn-export-svg" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-500/60 shadow-sm transition-all cursor-pointer active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 18 15 15"></polyline>
+          </svg>
+          <span>导出 SVG 矢量图</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pathway Focus Filter Row -->
+    <div class="flex flex-wrap items-center gap-2 pt-2 border-t" id="filter-row-border" style="border-color: #1e293b;">
+      <span class="text-xs font-medium opacity-70 mr-1">路径聚焦：</span>
+      <button type="button" data-focus="all" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        全景视图
+      </button>
+      <button type="button" data-focus="assimilation" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        仅高亮：同化（水草/藻/菌）
+      </button>
+      <button type="button" data-focus="oxidation" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        仅高亮：氧化（硝化）
+      </button>
+      <button type="button" data-focus="reduction" class="focus-btn px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer">
+        仅高亮：还原（反硝化）
+      </button>
+    </div>
+  </header>
+
+  <!-- Main SVG Flowchart Canvas -->
+  <main id="canvas-shell"
+        class="canvas-shell w-full max-w-[1640px] rounded-2xl border overflow-hidden shadow-2xl"
+        style="background-color: #0d1117; border-color: #1e293b;">
+    <div class="w-full overflow-x-auto">
+      <svg id="flowchart-svg"
+           class="theme-dark w-full h-auto block select-none"
+           viewBox="0 0 1640 1060"
+           xmlns="http://www.w3.org/2000/svg"
+           role="img"
+           aria-label="鱼缸氮循环全景：氧化（硝化）、同化（生物合成）与还原（反硝化）原理流程图">
+
+        <style id="svg-styles">
+          svg {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+          }
+
+          /* Smooth pathway focus dimming */
+          .zone-group {
+            transition: opacity 0.25s ease;
+          }
+          svg.focus-assimilation .zone-oxidation,
+          svg.focus-assimilation .zone-reduction,
+          svg.focus-assimilation .bridge-ox-red {
+            opacity: 0.18;
+          }
+          svg.focus-oxidation .zone-assimilation,
+          svg.focus-oxidation .zone-reduction,
+          svg.focus-oxidation .bridge-assim-ox,
+          svg.focus-oxidation .bridge-ox-red {
+            opacity: 0.18;
+          }
+          svg.focus-reduction .zone-assimilation,
+          svg.focus-reduction .zone-oxidation,
+          svg.focus-reduction .bridge-assim-ox {
+            opacity: 0.18;
+          }
+
+          /* Interactive node & arrow hover/selection */
+          .interactive-item {
+            cursor: pointer;
+            transition: opacity 0.18s ease;
+          }
+          .interactive-item .node-box {
+            transition: stroke-width 0.18s ease, fill 0.2s ease, stroke 0.2s ease;
+          }
+          .interactive-item:hover .node-box,
+          .interactive-item.is-selected .node-box {
+            stroke-width: 3;
+          }
+          .selection-ring {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+          }
+          .interactive-item.is-selected .selection-ring {
+            opacity: 1;
+          }
+
+          /* Toggleable molecular icons */
+          svg.hide-molecules .mol-icon-group {
+            display: none;
+          }
+          svg.hide-molecules .mol-label-shift {
+            transform: translateY(-9px);
+          }
+
+          /* =========================================================
+             DARK ACADEMIC THEME (深色学术风)
+             ========================================================= */
+          .theme-dark .canvas-bg { fill: #0d1117; }
+          .theme-dark .grid-overlay { opacity: 1; }
+          .theme-dark .main-title { fill: #f8fafc; }
+          .theme-dark .sub-title { fill: #94a3b8; }
+          .theme-dark .sub-as { fill: #34d399; }
+          .theme-dark .sub-ox { fill: #fbbf24; }
+          .theme-dark .sub-red { fill: #22d3ee; }
+
+          /* Zone Panels */
+          .theme-dark .panel-as { fill: #0c1a17; stroke: #10b981; stroke-opacity: 0.5; }
+          .theme-dark .panel-ox { fill: #151720; stroke: #f59e0b; stroke-opacity: 0.5; }
+          .theme-dark .panel-red { fill: #0d1624; stroke: #06b6d4; stroke-opacity: 0.5; }
+
+          .theme-dark .tag-as-bg { fill: #063024; stroke: #10b981; stroke-opacity: 0.7; }
+          .theme-dark .tag-as-text { fill: #6ee7b7; }
+          .theme-dark .tag-ox-bg { fill: #2c1c0b; stroke: #f59e0b; stroke-opacity: 0.7; }
+          .theme-dark .tag-ox-text { fill: #fcd34d; }
+          .theme-dark .tag-red-bg { fill: #0a2433; stroke: #06b6d4; stroke-opacity: 0.7; }
+          .theme-dark .tag-red-text { fill: #67e8f9; }
+          .theme-dark .zone-desc { fill: #cbd5e1; }
+          .theme-dark .legend-bg { fill: #151d2b; stroke: #334155; }
+          .theme-dark .legend-text { fill: #cbd5e1; }
+
+          /* Assimilation (Zone 1) */
+          .theme-dark .node-as { fill: #102420; stroke: #34d399; }
+          .theme-dark .node-as-key { fill: #0f2c24; stroke: #10b981; }
+          .theme-dark .arrow-as { stroke: #34d399; }
+          .theme-dark .arrow-as-priority { stroke: #22c55e; }
+          .theme-dark .arrow-as-dashed { stroke: #6ee7b7; stroke-opacity: 0.7; }
+          .theme-dark .label-as { fill: #a7f3d0; }
+          .theme-dark .sublabel-as { fill: #94a3b8; }
+          .theme-dark .pill-as-bg { fill: #09261d; stroke: #10b981; }
+          .theme-dark .pill-as-text { fill: #a7f3d0; }
+          .theme-dark .pill-priority-bg { fill: #06381c; stroke: #22c55e; }
+          .theme-dark .pill-priority-text { fill: #86efac; }
+          .theme-dark .pill-export-bg { fill: #1d2914; stroke: #84cc16; }
+          .theme-dark .pill-export-text { fill: #d9f99d; }
+          .theme-dark .pill-loop-bg { fill: #241b12; stroke: #fb923c; }
+          .theme-dark .pill-loop-text { fill: #fed7aa; }
+          .theme-dark .bio-chip-bg { fill: #0b241e; stroke: #34d399; stroke-opacity: 0.55; }
+          .theme-dark .bio-chip-text { fill: #d1fae5; }
+
+          /* Oxidation (Zone 2) */
+          .theme-dark .node-ox-org { fill: #1d1924; stroke: #fb923c; }
+          .theme-dark .node-ox { fill: #1c1c26; stroke: #f59e0b; }
+          .theme-dark .node-ox-key { fill: #241c16; stroke: #fbbf24; }
+          .theme-dark .arrow-ox { stroke: #f59e0b; }
+          .theme-dark .label-ox { fill: #fde68a; }
+          .theme-dark .sublabel-ox { fill: #cbd5e1; }
+          .theme-dark .bracket-ox { stroke: #fb923c; }
+          .theme-dark .bracket-ox-bg { fill: #291a10; stroke: #fb923c; }
+          .theme-dark .bracket-ox-text { fill: #ffedd5; }
+
+          /* Reduction (Zone 3) */
+          .theme-dark .node-red-1 { fill: #122033; stroke: #38bdf8; }
+          .theme-dark .node-red-2 { fill: #112231; stroke: #22d3ee; }
+          .theme-dark .node-red-3 { fill: #10242e; stroke: #2dd4bf; }
+          .theme-dark .node-red-4 { fill: #102527; stroke: #34d399; }
+          .theme-dark .node-red-5 { fill: #112622; stroke: #4ade80; }
+          .theme-dark .arrow-red { stroke: #22d3ee; }
+          .theme-dark .label-red { fill: #a5f3fc; }
+          .theme-dark .brace-red { stroke: #22d3ee; }
+          .theme-dark .brace-red-bg { fill: #0d222e; stroke: #06b6d4; }
+          .theme-dark .brace-red-text { fill: #67e8f9; }
+          .theme-dark .pill-red-bg { fill: #0d2030; stroke: #38bdf8; }
+          .theme-dark .pill-red-text { fill: #bae6fd; }
+          .theme-dark .gas-pill-bg { fill: #0c2620; stroke: #4ade80; }
+          .theme-dark .gas-pill-text { fill: #bbf7d0; }
+
+          /* Shared Typography & Valence Pills */
+          .theme-dark .node-formula { fill: #f8fafc; }
+          .theme-dark .node-subname { fill: #94a3b8; }
+          .theme-dark .node-key-sub { fill: #fde68a; }
+          .theme-dark .val-as { fill: #059669; stroke: #d1fae5; }
+          .theme-dark .val-ox-neg { fill: #d97706; stroke: #fef3c7; }
+          .theme-dark .val-ox-key { fill: #ea580c; stroke: #ffedd5; }
+          .theme-dark .val-ox-high { fill: #dc2626; stroke: #fee2e2; }
+          .theme-dark .val-red-5 { fill: #0284c7; stroke: #e0f2fe; }
+          .theme-dark .val-red-3 { fill: #0891b2; stroke: #cffafe; }
+          .theme-dark .val-red-2 { fill: #0d9488; stroke: #ccfbf1; }
+          .theme-dark .val-red-1 { fill: #059669; stroke: #d1fae5; }
+          .theme-dark .val-red-0 { fill: #16a34a; stroke: #dcfce7; }
+          .theme-dark .val-text { fill: #ffffff; }
+
+          /* Molecules */
+          .theme-dark .mol-o2-bg { fill: #271318; stroke: #f87171; stroke-opacity: 0.75; }
+          .theme-dark .mol-o2-text { fill: #fecaca; }
+          .theme-dark .mol-o2-arrow { stroke: #f87171; }
+          .theme-dark .mol-h2o-bg { fill: #102033; stroke: #60a5fa; stroke-opacity: 0.75; }
+          .theme-dark .mol-h2o-text { fill: #bfdbfe; }
+          .theme-dark .mol-h2o-arrow { stroke: #60a5fa; }
+          .theme-dark .mol-bond { stroke: #e2e8f0; }
+
+          /* Selection Rings */
+          .theme-dark .sel-as { stroke: #6ee7b7; }
+          .theme-dark .sel-ox { stroke: #fde047; }
+          .theme-dark .sel-red { stroke: #67e8f9; }
+
+          /* =========================================================
+             LIGHT / PRINT PAPER THEME (纯白论文风)
+             ========================================================= */
+          .theme-light .canvas-bg { fill: #ffffff; }
+          .theme-light .grid-overlay { opacity: 0; }
+          .theme-light .main-title { fill: #0f172a; }
+          .theme-light .sub-title { fill: #475569; }
+          .theme-light .sub-as { fill: #047857; }
+          .theme-light .sub-ox { fill: #b45309; }
+          .theme-light .sub-red { fill: #0369a1; }
+
+          /* Zone Panels */
+          .theme-light .panel-as { fill: #f4fdf9; stroke: #10b981; stroke-opacity: 0.5; }
+          .theme-light .panel-ox { fill: #fffdf7; stroke: #f59e0b; stroke-opacity: 0.5; }
+          .theme-light .panel-red { fill: #f6fbff; stroke: #0284c7; stroke-opacity: 0.45; }
+
+          .theme-light .tag-as-bg { fill: #d1fae5; stroke: #059669; }
+          .theme-light .tag-as-text { fill: #065f46; }
+          .theme-light .tag-ox-bg { fill: #fef3c7; stroke: #d97706; }
+          .theme-light .tag-ox-text { fill: #92400e; }
+          .theme-light .tag-red-bg { fill: #e0f2fe; stroke: #0284c7; }
+          .theme-light .tag-red-text { fill: #075985; }
+          .theme-light .zone-desc { fill: #334155; }
+          .theme-light .legend-bg { fill: #f8fafc; stroke: #cbd5e1; }
+          .theme-light .legend-text { fill: #334155; }
+
+          /* Assimilation (Zone 1) */
+          .theme-light .node-as { fill: #ffffff; stroke: #059669; }
+          .theme-light .node-as-key { fill: #ecfdf5; stroke: #047857; }
+          .theme-light .arrow-as { stroke: #059669; }
+          .theme-light .arrow-as-priority { stroke: #15803d; }
+          .theme-light .arrow-as-dashed { stroke: #059669; stroke-opacity: 0.65; }
+          .theme-light .label-as { fill: #065f46; }
+          .theme-light .sublabel-as { fill: #475569; }
+          .theme-light .pill-as-bg { fill: #ecfdf5; stroke: #059669; }
+          .theme-light .pill-as-text { fill: #065f46; }
+          .theme-light .pill-priority-bg { fill: #dcfce7; stroke: #15803d; }
+          .theme-light .pill-priority-text { fill: #14532d; }
+          .theme-light .pill-export-bg { fill: #ecfccb; stroke: #65a30d; }
+          .theme-light .pill-export-text { fill: #365314; }
+          .theme-light .pill-loop-bg { fill: #ffedd5; stroke: #ea580c; }
+          .theme-light .pill-loop-text { fill: #9a3412; }
+          .theme-light .bio-chip-bg { fill: #ffffff; stroke: #10b981; stroke-opacity: 0.7; }
+          .theme-light .bio-chip-text { fill: #065f46; }
+
+          /* Oxidation (Zone 2) */
+          .theme-light .node-ox-org { fill: #ffffff; stroke: #ea580c; }
+          .theme-light .node-ox { fill: #ffffff; stroke: #d97706; }
+          .theme-light .node-ox-key { fill: #fffbeb; stroke: #c2410c; }
+          .theme-light .arrow-ox { stroke: #c2410c; }
+          .theme-light .label-ox { fill: #9a3412; }
+          .theme-light .sublabel-ox { fill: #475569; }
+          .theme-light .bracket-ox { stroke: #c2410c; }
+          .theme-light .bracket-ox-bg { fill: #fff7ed; stroke: #ea580c; }
+          .theme-light .bracket-ox-text { fill: #7c2d12; }
+
+          /* Reduction (Zone 3) */
+          .theme-light .node-red-1 { fill: #ffffff; stroke: #0284c7; }
+          .theme-light .node-red-2 { fill: #ffffff; stroke: #0891b2; }
+          .theme-light .node-red-3 { fill: #ffffff; stroke: #0d9488; }
+          .theme-light .node-red-4 { fill: #ffffff; stroke: #059669; }
+          .theme-light .node-red-5 { fill: #f0fdf4; stroke: #16a34a; }
+          .theme-light .arrow-red { stroke: #0369a1; }
+          .theme-light .label-red { fill: #075985; }
+          .theme-light .brace-red { stroke: #0369a1; }
+          .theme-light .brace-red-bg { fill: #e0f2fe; stroke: #0284c7; }
+          .theme-light .brace-red-text { fill: #0c4a6e; }
+          .theme-light .pill-red-bg { fill: #f0f9ff; stroke: #0284c7; }
+          .theme-light .pill-red-text { fill: #0c4a6e; }
+          .theme-light .gas-pill-bg { fill: #dcfce7; stroke: #16a34a; }
+          .theme-light .gas-pill-text { fill: #14532d; }
+
+          /* Shared Typography & Valence Pills */
+          .theme-light .node-formula { fill: #0f172a; }
+          .theme-light .node-subname { fill: #475569; }
+          .theme-light .node-key-sub { fill: #9a3412; }
+          .theme-light .val-as { fill: #047857; stroke: #ffffff; }
+          .theme-light .val-ox-neg { fill: #b45309; stroke: #ffffff; }
+          .theme-light .val-ox-key { fill: #c2410c; stroke: #ffffff; }
+          .theme-light .val-ox-high { fill: #b91c1c; stroke: #ffffff; }
+          .theme-light .val-red-5 { fill: #0369a1; stroke: #ffffff; }
+          .theme-light .val-red-3 { fill: #0e7490; stroke: #ffffff; }
+          .theme-light .val-red-2 { fill: #0f766e; stroke: #ffffff; }
+          .theme-light .val-red-1 { fill: #047857; stroke: #ffffff; }
+          .theme-light .val-red-0 { fill: #15803d; stroke: #ffffff; }
+          .theme-light .val-text { fill: #ffffff; }
+
+          /* Molecules */
+          .theme-light .mol-o2-bg { fill: #fef2f2; stroke: #dc2626; stroke-opacity: 0.75; }
+          .theme-light .mol-o2-text { fill: #991b1b; }
+          .theme-light .mol-o2-arrow { stroke: #dc2626; }
+          .theme-light .mol-h2o-bg { fill: #eff6ff; stroke: #2563eb; stroke-opacity: 0.75; }
+          .theme-light .mol-h2o-text { fill: #1e40af; }
+          .theme-light .mol-h2o-arrow { stroke: #2563eb; }
+          .theme-light .mol-bond { stroke: #475569; }
+
+          /* Selection Rings */
+          .theme-light .sel-as { stroke: #059669; }
+          .theme-light .sel-ox { stroke: #d97706; }
+          .theme-light .sel-red { stroke: #0284c7; }
+        </style>
+
+        <defs>
+          <!-- Subtle Academic Dot Grid -->
+          <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1" fill="#1e293b" opacity="0.65" />
+          </pattern>
+
+          <!-- Soft Badge Shadow -->
+          <filter id="badge-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.28" />
+          </filter>
+
+          <!-- Atom Sphere Radial Gradients -->
+          <radialGradient id="atom-oxygen" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#fca5a5" />
+            <stop offset="45%" stop-color="#ef4444" />
+            <stop offset="100%" stop-color="#991b1b" />
+          </radialGradient>
+          <radialGradient id="atom-hydrogen" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="55%" stop-color="#dbeafe" />
+            <stop offset="100%" stop-color="#64748b" />
+          </radialGradient>
+
+          <!-- Crisp Vector Arrowheads -->
+          <marker id="ah-as" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#34d399" />
+          </marker>
+          <marker id="ah-as-light" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#059669" />
+          </marker>
+          <marker id="ah-priority" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#22c55e" />
+          </marker>
+          <marker id="ah-priority-light" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#15803d" />
+          </marker>
+          <marker id="ah-export" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#84cc16" />
+          </marker>
+          <marker id="ah-ox" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#f59e0b" />
+          </marker>
+          <marker id="ah-ox-light" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#c2410c" />
+          </marker>
+          <marker id="ah-loop" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#fb923c" />
+          </marker>
+          <marker id="ah-o2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 1.5 L 9.5 5 L 1 8.5 L 2.8 5 Z" fill="#ef4444" />
+          </marker>
+          <marker id="ah-h2o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 1.5 L 9.5 5 L 1 8.5 L 2.8 5 Z" fill="#3b82f6" />
+          </marker>
+          <marker id="ah-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#22d3ee" />
+          </marker>
+          <marker id="ah-red-light" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#0369a1" />
+          </marker>
+          <marker id="ah-gas" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#4ade80" />
+          </marker>
+
+          <!-- Accurate 2-Atom O2 (O=O) Molecular Icon -->
+          <g id="icon-o2-mol">
+            <line x1="-8" y1="-2.2" x2="8" y2="-2.2" class="mol-bond" stroke-width="1.6" />
+            <line x1="-8" y1="2.2" x2="8" y2="2.2" class="mol-bond" stroke-width="1.6" />
+            <circle cx="-9" cy="0" r="6" fill="url(#atom-oxygen)" stroke="#7f1d1d" stroke-width="0.6" />
+            <circle cx="-11" cy="-2" r="1.5" fill="#ffffff" opacity="0.55" />
+            <circle cx="9" cy="0" r="6" fill="url(#atom-oxygen)" stroke="#7f1d1d" stroke-width="0.6" />
+            <circle cx="7" cy="-2" r="1.5" fill="#ffffff" opacity="0.55" />
+          </g>
+
+          <!-- Accurate Bent 3-Atom H2O (~105° H-O-H) Molecular Icon -->
+          <g id="icon-h2o-mol">
+            <line x1="0" y1="-3" x2="-9.6" y2="4.4" class="mol-bond" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="0" y1="-3" x2="9.6" y2="4.4" class="mol-bond" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="0" cy="-3" r="5.8" fill="url(#atom-oxygen)" stroke="#7f1d1d" stroke-width="0.6" />
+            <circle cx="-1.8" cy="-4.6" r="1.4" fill="#ffffff" opacity="0.55" />
+            <circle cx="-9.8" cy="4.5" r="3.8" fill="url(#atom-hydrogen)" stroke="#475569" stroke-width="0.6" />
+            <circle cx="-11" cy="3.3" r="1.0" fill="#ffffff" opacity="0.7" />
+            <circle cx="9.8" cy="4.5" r="3.8" fill="url(#atom-hydrogen)" stroke="#475569" stroke-width="0.6" />
+            <circle cx="8.6" cy="3.3" r="1.0" fill="#ffffff" opacity="0.7" />
+          </g>
+        </defs>
+
+        <!-- =========================================================
+             BACKGROUND LAYER
+             ========================================================= -->
+        <rect x="0" y="0" width="1640" height="1060" class="canvas-bg" />
+        <rect x="0" y="0" width="1640" height="1060" fill="url(#dot-grid)" class="grid-overlay" />
+
+        <!-- =========================================================
+             HEADER TITLE & SUBTITLE
+             ========================================================= -->
+        <g id="header-group">
+          <text x="820" y="37" text-anchor="middle" font-size="26" font-weight="700" letter-spacing="0.8" class="main-title">
+            鱼缸氮循环全景：氧化（硝化）、同化（生物合成）与还原（反硝化）原理流程图
+          </text>
+          <text x="820" y="64" text-anchor="middle" font-size="13.5" font-weight="500" class="sub-title">
+            <tspan class="sub-as" font-weight="700">顶层·同化合成 (+5/+3/-3 → -3 有机氮)</tspan>
+            <tspan>   |   </tspan>
+            <tspan class="sub-ox" font-weight="700">中层·有氧硝化 (-3 → -1 → +3 → +5)</tspan>
+            <tspan>   |   </tspan>
+            <tspan class="sub-red" font-weight="700">底层·厌氧反硝化 (+5 → +3 → +2 → +1 → 0)</tspan>
+          </text>
+        </g>
+
+        <!-- =========================================================
+             ZONE 1 (TOP TIER): 同化部分 · 生物吸收与有机氮合成
+             Flows RIGHT -> LEFT to close the loop back to organic N
+             ========================================================= -->
+        <g id="zone-assimilation" class="zone-group zone-assimilation">
+          <rect x="24" y="82" width="1592" height="292" rx="16" class="panel-as" stroke-width="1.5" />
+
+          <!-- Zone 1 Header Badge + 3 Aquarium Biological Player Vector Icons -->
+          <rect x="42" y="96" width="114" height="28" rx="6" class="tag-as-bg" stroke-width="1.2" />
+          <text x="99" y="115" text-anchor="middle" font-size="14" font-weight="700" class="tag-as-text">【同化部分】</text>
+
+          <!-- Biological Player Chips -->
+          <g transform="translate(168, 95)">
+            <!-- Leaf icon: 水生植物 / 水草 -->
+            <rect x="0" y="0" width="136" height="30" rx="15" class="bio-chip-bg" stroke-width="1.1" />
+            <g transform="translate(17, 15)">
+              <path d="M -5 5 C -5 -3, 1 -7, 7 -6 C 7 1, 2 6, -5 5 Z" fill="#10b981" stroke="#6ee7b7" stroke-width="1" />
+              <path d="M -5 5 L 3 -2" stroke="#ecfdf5" stroke-width="1.1" stroke-linecap="round" />
+            </g>
+            <text x="32" y="19.5" font-size="12" font-weight="600" class="bio-chip-text">水生植物 / 水草</text>
+
+            <!-- Microalgae icon: 藻类 -->
+            <rect x="144" y="0" width="84" height="30" rx="15" class="bio-chip-bg" stroke-width="1.1" />
+            <g transform="translate(161, 15)">
+              <circle cx="0" cy="0" r="6.5" fill="#059669" stroke="#6ee7b7" stroke-width="1.1" />
+              <circle cx="-2" cy="-1.8" r="1.7" fill="#a7f3d0" />
+              <circle cx="2.2" cy="1.8" r="1.4" fill="#a7f3d0" />
+            </g>
+            <text x="175" y="19.5" font-size="12" font-weight="600" class="bio-chip-text">藻类</text>
+
+            <!-- Rod cell icon: 异养菌 / 微生物 -->
+            <rect x="236" y="0" width="134" height="30" rx="15" class="bio-chip-bg" stroke-width="1.1" />
+            <g transform="translate(254, 15)">
+              <rect x="-7" y="-3.5" width="14" height="7" rx="3.5" fill="#0d9488" stroke="#5eead4" stroke-width="1.1" />
+              <path d="M 7 0 C 10 -2, 11 2, 13 0" fill="none" stroke="#5eead4" stroke-width="1.1" stroke-linecap="round" />
+            </g>
+            <text x="272" y="19.5" font-size="12" font-weight="600" class="bio-chip-text">异养菌 / 微生物</text>
+          </g>
+
+          <text x="554" y="115" font-size="13" font-weight="500" class="zone-desc">
+            光照供能（植物/藻类）或 有机碳源驱动（异养菌）· 同化型还原（氮素留存生物体）
+          </text>
+
+          <!-- Outlet B: Physical Nutrient Export (UP from Node 5) -->
+          <g class="interactive-item" data-id="outlet-export" tabindex="0">
+            <line x1="130" y1="210" x2="130" y2="177" stroke="#84cc16" stroke-width="2.4" marker-end="url(#ah-export)" />
+            <rect x="42" y="140" width="276" height="32" rx="16" class="pill-export-bg node-box" stroke-width="1.4" />
+            <text x="180" y="160.5" text-anchor="middle" font-size="12" font-weight="700" class="pill-export-text">
+              修剪水草 / 刮藻 / 换水（物理移出脱氮）
+            </text>
+          </g>
+
+          <!-- Zone 1 Horizontal Arrows (RIGHT -> LEFT) -->
+          <!-- A1: NO3- (1348) -> NO2- (1216) -->
+          <g class="interactive-item" data-id="arrow-nr" tabindex="0">
+            <line x1="1348" y1="254" x2="1225" y2="254" class="arrow-as arrow-as-marker" stroke-width="2.6" marker-end="url(#ah-as)" />
+            <text x="1282" y="236" text-anchor="middle" font-size="12" font-weight="700" class="label-as">硝酸还原酶 (NR)</text>
+            <text x="1282" y="276" text-anchor="middle" font-size="11.2" class="sublabel-as">+NAD(P)H (耗能)</text>
+          </g>
+
+          <!-- A2: NO2- (1064) -> 胞内 NH4+ (716) -->
+          <g class="interactive-item" data-id="arrow-nir-as" tabindex="0">
+            <line x1="1064" y1="254" x2="725" y2="254" class="arrow-as arrow-as-marker" stroke-width="2.6" marker-end="url(#ah-as)" />
+            <text x="890" y="236" text-anchor="middle" font-size="12.5" font-weight="700" class="label-as">亚硝酸还原酶 (NiR)</text>
+            <text x="890" y="276" text-anchor="middle" font-size="11.5" class="sublabel-as">
+              +6e<tspan dy="-4" font-size="9">−</tspan><tspan dy="4"> (Fd</tspan><tspan dy="3" font-size="9">red</tspan><tspan dy="-3">，质体 / 叶绿体)</tspan>
+            </text>
+          </g>
+
+          <!-- A3: 胞内 NH4+ (564) -> 氨基酸 (452) -->
+          <g class="interactive-item" data-id="arrow-gs-gogat" tabindex="0">
+            <line x1="564" y1="254" x2="461" y2="254" class="arrow-as arrow-as-marker" stroke-width="2.6" marker-end="url(#ah-as)" />
+            <text x="508" y="236" text-anchor="middle" font-size="11.5" font-weight="700" class="label-as">GS-GOGAT</text>
+            <text x="508" y="276" text-anchor="middle" font-size="10.8" class="sublabel-as">+α-KG + ATP</text>
+          </g>
+
+          <!-- A4: 氨基酸 (312) -> 各类含氮有机物 (216) -->
+          <g class="interactive-item" data-id="arrow-biosynth" tabindex="0">
+            <line x1="312" y1="254" x2="225" y2="254" class="arrow-as arrow-as-marker" stroke-width="2.6" marker-end="url(#ah-as)" />
+            <text x="264" y="236" text-anchor="middle" font-size="11.5" font-weight="700" class="label-as">生物合成</text>
+            <text x="264" y="276" text-anchor="middle" font-size="11" class="sublabel-as">转氨基</text>
+          </g>
+
+          <!-- Zone 1 Nodes (RIGHT to LEFT) -->
+          <!-- Node A1: NO3- (硝酸盐吸收), +5 -->
+          <g class="interactive-item" data-id="node-as-no3" tabindex="0">
+            <rect x="1344" y="206" width="172" height="96" rx="14" fill="none" class="selection-ring sel-as" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1348" y="210" width="164" height="88" rx="11" class="node-box node-as" stroke-width="2.1" />
+            <text x="1430" y="252" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NO</tspan><tspan dy="5" font-size="15">3</tspan><tspan dy="-14" dx="-1" font-size="16">−</tspan>
+            </text>
+            <text x="1430" y="278" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">硝酸盐吸收</text>
+            <g transform="translate(1502, 210)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-high" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+5</text>
+            </g>
+          </g>
+
+          <!-- Node A2: NO2- (胞内亚硝酸盐), +3 -->
+          <g class="interactive-item" data-id="node-as-no2" tabindex="0">
+            <rect x="1060" y="206" width="160" height="96" rx="14" fill="none" class="selection-ring sel-as" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1064" y="210" width="152" height="88" rx="11" class="node-box node-as" stroke-width="2.1" />
+            <text x="1140" y="252" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NO</tspan><tspan dy="5" font-size="15">2</tspan><tspan dy="-14" dx="-1" font-size="16">−</tspan>
+            </text>
+            <text x="1140" y="278" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">胞内亚硝酸盐</text>
+            <g transform="translate(1206, 210)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-neg" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+3</text>
+            </g>
+          </g>
+
+          <!-- Node A3: 胞内 NH4+ (铵根汇合池), -3 -->
+          <g class="interactive-item" data-id="node-as-nh4" tabindex="0">
+            <rect x="560" y="206" width="160" height="96" rx="14" fill="none" class="selection-ring sel-as" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="564" y="210" width="152" height="88" rx="11" class="node-box node-as-key" stroke-width="2.4" />
+            <text x="640" y="252" text-anchor="middle" font-size="22" font-weight="700" class="node-formula">
+              <tspan>胞内 NH</tspan><tspan dy="5" font-size="14">4</tspan><tspan dy="-13" dx="-1" font-size="14.5">+</tspan>
+            </text>
+            <text x="640" y="278" text-anchor="middle" font-size="12.5" font-weight="600" class="label-as">铵根汇合池</text>
+            <g transform="translate(706, 210)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-as" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">-3</text>
+            </g>
+          </g>
+
+          <!-- Node A4: 氨基酸 (谷氨酰胺 / 谷氨酸等), -3 -->
+          <g class="interactive-item" data-id="node-as-aa" tabindex="0">
+            <rect x="308" y="206" width="148" height="96" rx="14" fill="none" class="selection-ring sel-as" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="312" y="210" width="140" height="88" rx="11" class="node-box node-as" stroke-width="2.1" />
+            <text x="382" y="250" text-anchor="middle" font-size="22" font-weight="700" class="node-formula">氨基酸</text>
+            <text x="382" y="276" text-anchor="middle" font-size="11.5" font-weight="500" class="node-subname">谷氨酰胺 / 谷氨酸</text>
+            <g transform="translate(442, 210)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-as" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">-3</text>
+            </g>
+          </g>
+
+          <!-- Node A5: 各类含氮有机物, 主要 -3 -->
+          <g class="interactive-item" data-id="node-as-org" tabindex="0">
+            <rect x="40" y="206" width="180" height="96" rx="14" fill="none" class="selection-ring sel-as" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="44" y="210" width="172" height="88" rx="11" class="node-box node-as-key" stroke-width="2.3" />
+            <text x="130" y="246" text-anchor="middle" font-size="19" font-weight="700" class="node-formula">各类含氮有机物</text>
+            <text x="130" y="268" text-anchor="middle" font-size="11" font-weight="500" class="node-subname">蛋白质 · 核酸 · 叶绿素</text>
+            <text x="130" y="285" text-anchor="middle" font-size="11" font-weight="500" class="node-subname">菌体生物量</text>
+            <g transform="translate(200, 210)" filter="url(#badge-shadow)">
+              <rect x="-32" y="-13" width="64" height="26" rx="13" class="val-as" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="11.5" font-weight="800" class="val-text">主要 -3</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- =========================================================
+             ZONE 2 (MIDDLE TIER): 氧化部分 · 氨化与硝化作用（有氧环境）
+             Flows LEFT -> RIGHT (100% faithful to original handwritten notes)
+             ========================================================= -->
+        <g id="zone-oxidation" class="zone-group zone-oxidation">
+          <rect x="24" y="424" width="1592" height="302" rx="16" class="panel-ox" stroke-width="1.5" />
+
+          <!-- Zone 2 Header Badge -->
+          <rect x="42" y="438" width="114" height="28" rx="6" class="tag-ox-bg" stroke-width="1.2" />
+          <text x="99" y="457" text-anchor="middle" font-size="14" font-weight="700" class="tag-ox-text">【氧化部分】</text>
+          <text x="168" y="457" font-size="13.5" font-weight="500" class="zone-desc">
+            氨化与硝化作用 · 有氧环境 · 化合价逐级升高
+          </text>
+
+          <!-- Molecular Icon Legend -->
+          <g class="mol-icon-group" transform="translate(1272, 436)">
+            <rect x="0" y="0" width="322" height="32" rx="8" class="legend-bg" stroke-width="1" />
+            <use href="#icon-o2-mol" x="28" y="16" transform="scale(0.86)" />
+            <text x="48" y="20.5" font-size="11.5" class="legend-text">
+              O<tspan dy="3" font-size="8.5">2</tspan><tspan dy="-3"> 双原子 (O=O)</tspan>
+            </text>
+            <line x1="156" y1="7" x2="156" y2="25" stroke="#64748b" stroke-opacity="0.4" stroke-width="1" />
+            <use href="#icon-h2o-mol" x="206" y="18" transform="scale(0.86)" />
+            <text x="202" y="20.5" font-size="11.5" class="legend-text">
+              H<tspan dy="3" font-size="8.5">2</tspan><tspan dy="-3">O 折线 (~105°)</tspan>
+            </text>
+          </g>
+
+          <!-- Zone 2 Horizontal Arrows (LEFT -> RIGHT) -->
+          <!-- O1: 蛋白质 (216) -> 氨基酸 (312) -->
+          <g>
+            <line x1="216" y1="540" x2="303" y2="540" class="arrow-ox arrow-ox-marker" stroke-width="2.6" marker-end="url(#ah-ox)" />
+            <text x="262" y="523" text-anchor="middle" font-size="11.5" font-weight="600" class="label-ox">变性</text>
+            <text x="262" y="562" text-anchor="middle" font-size="11.5" class="sublabel-ox">断肽键</text>
+          </g>
+
+          <!-- O2: 氨基酸 (452) -> NH4+ (564) -->
+          <g>
+            <line x1="452" y1="540" x2="555" y2="540" class="arrow-ox arrow-ox-marker" stroke-width="2.6" marker-end="url(#ah-ox)" />
+            <text x="506" y="518" text-anchor="middle" font-size="11.5" font-weight="700" class="label-ox">呼吸脱氨基</text>
+            <text x="506" y="532" text-anchor="middle" font-size="10.8" class="sublabel-ox">释放能量</text>
+            <text x="506" y="562" text-anchor="middle" font-size="10.8" class="sublabel-ox">腐生菌 / 氨化菌</text>
+          </g>
+
+          <!-- O3: NH4+ (716) -> NH2OH (824) + O2 Input & H2O Output -->
+          <g>
+            <line x1="716" y1="540" x2="815" y2="540" class="arrow-ox arrow-ox-marker" stroke-width="2.6" marker-end="url(#ah-ox)" />
+            <text x="768" y="523" text-anchor="middle" font-size="11.5" font-weight="700" class="label-ox">AMO 氧化</text>
+
+            <!-- +O2 Input -->
+            <path d="M 738 608 C 738 576, 750 562, 760 547" fill="none" class="mol-o2-arrow" stroke-width="2" marker-end="url(#ah-o2)" />
+            <g transform="translate(738, 630)">
+              <rect x="-24" y="-22" width="48" height="44" rx="9" class="mol-o2-bg" stroke-width="1.3" />
+              <g class="mol-icon-group" transform="translate(0, -7) scale(0.9)">
+                <use href="#icon-o2-mol" />
+              </g>
+              <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="700" class="mol-o2-text mol-label-shift">
+                +O<tspan dy="3" font-size="8.5">2</tspan>
+              </text>
+            </g>
+
+            <!-- -H2O Output -->
+            <path d="M 776 544 C 786 562, 798 576, 798 604" fill="none" class="mol-h2o-arrow" stroke-width="2" marker-end="url(#ah-h2o)" />
+            <g transform="translate(798, 630)">
+              <rect x="-26" y="-22" width="52" height="44" rx="9" class="mol-h2o-bg" stroke-width="1.3" />
+              <g class="mol-icon-group" transform="translate(0, -7) scale(0.9)">
+                <use href="#icon-h2o-mol" />
+              </g>
+              <text x="0" y="15" text-anchor="middle" font-size="11" font-weight="700" class="mol-h2o-text mol-label-shift">
+                -H<tspan dy="3" font-size="8">2</tspan><tspan dy="-3">O</tspan>
+              </text>
+            </g>
+          </g>
+
+          <!-- O4: NH2OH (976) -> NO2- (1064) + O2 Input -->
+          <g>
+            <line x1="976" y1="540" x2="1055" y2="540" class="arrow-ox arrow-ox-marker" stroke-width="2.6" marker-end="url(#ah-ox)" />
+            <text x="1018" y="523" text-anchor="middle" font-size="11.5" font-weight="700" class="label-ox">HAO 氧化</text>
+
+            <path d="M 1018 608 C 1018 576, 1018 562, 1018 547" fill="none" class="mol-o2-arrow" stroke-width="2" marker-end="url(#ah-o2)" />
+            <g transform="translate(1018, 630)">
+              <rect x="-24" y="-22" width="48" height="44" rx="9" class="mol-o2-bg" stroke-width="1.3" />
+              <g class="mol-icon-group" transform="translate(0, -7) scale(0.9)">
+                <use href="#icon-o2-mol" />
+              </g>
+              <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="700" class="mol-o2-text mol-label-shift">
+                +O<tspan dy="3" font-size="8.5">2</tspan>
+              </text>
+            </g>
+          </g>
+
+          <!-- O5: NO2- (1216) -> NO3- (1348) + O2 Input -->
+          <g>
+            <line x1="1216" y1="540" x2="1339" y2="540" class="arrow-ox arrow-ox-marker" stroke-width="2.6" marker-end="url(#ah-ox)" />
+            <text x="1280" y="523" text-anchor="middle" font-size="11.5" font-weight="700" class="label-ox">NXR 氧化</text>
+
+            <path d="M 1280 608 C 1280 576, 1280 562, 1280 547" fill="none" class="mol-o2-arrow" stroke-width="2" marker-end="url(#ah-o2)" />
+            <g transform="translate(1280, 630)">
+              <rect x="-24" y="-22" width="48" height="44" rx="9" class="mol-o2-bg" stroke-width="1.3" />
+              <g class="mol-icon-group" transform="translate(0, -7) scale(0.9)">
+                <use href="#icon-o2-mol" />
+              </g>
+              <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="700" class="mol-o2-text mol-label-shift">
+                +O<tspan dy="3" font-size="8.5">2</tspan>
+              </text>
+            </g>
+          </g>
+
+          <!-- Zone 2 Nodes (LEFT to RIGHT) -->
+          <!-- Node O1: 蛋白质 -->
+          <g class="interactive-item" data-id="node-ox-protein" tabindex="0">
+            <rect x="40" y="492" width="180" height="96" rx="14" fill="none" class="selection-ring sel-ox" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="44" y="496" width="172" height="88" rx="11" class="node-box node-ox-org" stroke-width="2.1" />
+            <text x="130" y="537" text-anchor="middle" font-size="22" font-weight="700" class="node-formula">蛋白质</text>
+            <text x="130" y="563" text-anchor="middle" font-size="11.5" font-weight="500" class="node-subname">残饵 / 粪便 / 有机氮</text>
+            <g transform="translate(200, 496)" filter="url(#badge-shadow)">
+              <rect x="-32" y="-13" width="64" height="26" rx="13" class="val-ox-neg" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="11.5" font-weight="800" class="val-text">主要 -3</text>
+            </g>
+          </g>
+
+          <!-- Node O2: 氨基酸 -->
+          <g class="interactive-item" data-id="node-ox-aa" tabindex="0">
+            <rect x="308" y="492" width="148" height="96" rx="14" fill="none" class="selection-ring sel-ox" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="312" y="496" width="140" height="88" rx="11" class="node-box node-ox-org" stroke-width="2.1" />
+            <text x="382" y="537" text-anchor="middle" font-size="22" font-weight="700" class="node-formula">氨基酸</text>
+            <text x="382" y="563" text-anchor="middle" font-size="12" font-weight="500" class="node-subname">Amino Acid</text>
+            <g transform="translate(442, 496)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-neg" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">-3</text>
+            </g>
+          </g>
+
+          <!-- Node O3: NH4+ -->
+          <g class="interactive-item" data-id="node-ox-nh4" tabindex="0">
+            <rect x="560" y="492" width="160" height="96" rx="14" fill="none" class="selection-ring sel-ox" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="564" y="496" width="152" height="88" rx="11" class="node-box node-ox" stroke-width="2.1" />
+            <text x="640" y="538" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NH</tspan><tspan dy="5" font-size="15">4</tspan><tspan dy="-14" dx="-1" font-size="15.5">+</tspan>
+            </text>
+            <text x="640" y="564" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">铵根离子</text>
+            <g transform="translate(706, 496)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-neg" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">-3</text>
+            </g>
+          </g>
+
+          <!-- Node O4: NH2OH (羟胺) -->
+          <g class="interactive-item" data-id="node-ox-nh2oh" tabindex="0">
+            <rect x="820" y="492" width="160" height="96" rx="14" fill="none" class="selection-ring sel-ox" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="824" y="496" width="152" height="88" rx="11" class="node-box node-ox-key" stroke-width="2.3" />
+            <text x="900" y="538" text-anchor="middle" font-size="23" font-weight="700" class="node-formula">
+              <tspan>NH</tspan><tspan dy="5" font-size="14.5">2</tspan><tspan dy="-5">OH</tspan>
+            </text>
+            <text x="900" y="564" text-anchor="middle" font-size="12.5" font-weight="600" class="node-key-sub">羟胺（中间体）</text>
+            <g transform="translate(966, 496)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-key" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">-1</text>
+            </g>
+          </g>
+
+          <!-- Node O5: NO2- -->
+          <g class="interactive-item" data-id="node-ox-no2" tabindex="0">
+            <rect x="1060" y="492" width="160" height="96" rx="14" fill="none" class="selection-ring sel-ox" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1064" y="496" width="152" height="88" rx="11" class="node-box node-ox" stroke-width="2.1" />
+            <text x="1140" y="538" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NO</tspan><tspan dy="5" font-size="15">2</tspan><tspan dy="-14" dx="-1" font-size="16">−</tspan>
+            </text>
+            <text x="1140" y="564" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">亚硝酸根</text>
+            <g transform="translate(1206, 496)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-neg" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+3</text>
+            </g>
+          </g>
+
+          <!-- Node O6: NO3- -->
+          <g class="interactive-item" data-id="node-ox-no3" tabindex="0">
+            <rect x="1344" y="492" width="172" height="96" rx="14" fill="none" class="selection-ring sel-ox" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1348" y="496" width="164" height="88" rx="11" class="node-box node-ox" stroke-width="2.1" />
+            <text x="1430" y="538" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NO</tspan><tspan dy="5" font-size="15">3</tspan><tspan dy="-14" dx="-1" font-size="16">−</tspan>
+            </text>
+            <text x="1430" y="564" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">硝酸根</text>
+            <g transform="translate(1502, 496)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-ox-high" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+5</text>
+            </g>
+          </g>
+
+          <!-- Dedicated SVG Brackets Underneath Zone 2 -->
+          <!-- Bracket 1: NH4+ -> NH2OH -> NO2- (亚硝酸菌) -->
+          <g class="interactive-item" data-id="bracket-nitrosomonas" tabindex="0">
+            <path d="M 600 662 L 600 676 Q 600 682 606 682 L 1120 682 Q 1126 682 1126 676 L 1126 662"
+                  fill="none" class="bracket-ox" stroke-width="2" stroke-linecap="round" />
+            <rect x="720" y="672" width="286" height="28" rx="14" class="bracket-ox-bg node-box" stroke-width="1.4" />
+            <text x="863" y="690.5" text-anchor="middle" font-size="12.5" font-weight="700" class="bracket-ox-text">
+              亚硝酸菌 (<tspan font-style="italic" font-weight="600">Nitrosomonas</tspan> 等 · AMO / HAO)
+            </text>
+          </g>
+
+          <!-- Bracket 2: NO2- -> NO3- (硝酸菌) -->
+          <g class="interactive-item" data-id="bracket-nitrobacter" tabindex="0">
+            <path d="M 1154 662 L 1154 676 Q 1154 682 1160 682 L 1404 682 Q 1410 682 1410 676 L 1410 662"
+                  fill="none" class="bracket-ox" stroke-width="2" stroke-linecap="round" />
+            <rect x="1162" y="672" width="240" height="28" rx="14" class="bracket-ox-bg node-box" stroke-width="1.4" />
+            <text x="1282" y="690.5" text-anchor="middle" font-size="12.5" font-weight="700" class="bracket-ox-text">
+              硝酸菌 (<tspan font-style="italic" font-weight="600">Nitrobacter</tspan> 等 · NXR)
+            </text>
+          </g>
+        </g>
+
+        <!-- =========================================================
+             ZONE 3 (BOTTOM TIER): 还原部分 · 反硝化作用（缺氧/厌氧环境）
+             Flows RIGHT -> LEFT (starting directly under Zone 2 NO3-)
+             ========================================================= -->
+        <g id="zone-reduction" class="zone-group zone-reduction">
+          <rect x="24" y="776" width="1592" height="266" rx="16" class="panel-red" stroke-width="1.5" />
+
+          <!-- Zone 3 Header Badge -->
+          <rect x="42" y="790" width="114" height="28" rx="6" class="tag-red-bg" stroke-width="1.2" />
+          <text x="99" y="809" text-anchor="middle" font-size="14" font-weight="700" class="tag-red-text">【还原部分】</text>
+          <text x="168" y="809" font-size="13.5" font-weight="500" class="zone-desc">
+            反硝化作用 · 缺氧 / 厌氧环境 · 异化型硝酸盐还原 · 化合价逐级降低
+          </text>
+
+          <!-- Zone 3 Horizontal Arrows (RIGHT -> LEFT) -->
+          <!-- R1 (1348) -> R2 (1216): Nar -->
+          <g>
+            <line x1="1348" y1="878" x2="1225" y2="878" class="arrow-red arrow-red-marker" stroke-width="2.6" marker-end="url(#ah-red)" />
+            <text x="1284" y="862" text-anchor="middle" font-size="13" font-weight="700" class="label-red">Nar</text>
+          </g>
+          <!-- R2 (1064) -> R3 (956): Nir -->
+          <g>
+            <line x1="1064" y1="878" x2="965" y2="878" class="arrow-red arrow-red-marker" stroke-width="2.6" marker-end="url(#ah-red)" />
+            <text x="1012" y="862" text-anchor="middle" font-size="13" font-weight="700" class="label-red">Nir</text>
+          </g>
+          <!-- R3 (804) -> R4 (696): Nor -->
+          <g>
+            <line x1="804" y1="878" x2="705" y2="878" class="arrow-red arrow-red-marker" stroke-width="2.6" marker-end="url(#ah-red)" />
+            <text x="752" y="862" text-anchor="middle" font-size="13" font-weight="700" class="label-red">Nor</text>
+          </g>
+          <!-- R4 (544) -> R5 (416): Nos -->
+          <g>
+            <line x1="544" y1="878" x2="425" y2="878" class="arrow-red arrow-red-marker" stroke-width="2.6" marker-end="url(#ah-red)" />
+            <text x="482" y="862" text-anchor="middle" font-size="13" font-weight="700" class="label-red">Nos</text>
+          </g>
+
+          <!-- Outlet LEFT from N2: Bubbling Gas Icon -->
+          <g class="interactive-item" data-id="outlet-gas" tabindex="0">
+            <line x1="264" y1="878" x2="210" y2="878" stroke="#4ade80" stroke-width="2.6" marker-end="url(#ah-gas)" />
+            <rect x="42" y="846" width="162" height="64" rx="12" class="gas-pill-bg node-box" stroke-width="1.5" />
+            <!-- Minimalist Rising Bubbles Icon -->
+            <g transform="translate(72, 878)">
+              <circle cx="-6" cy="8" r="3.5" fill="none" stroke="#4ade80" stroke-width="1.6" />
+              <circle cx="4" cy="2" r="5" fill="none" stroke="#4ade80" stroke-width="1.6" />
+              <circle cx="-2" cy="-10" r="6.5" fill="none" stroke="#86efac" stroke-width="1.6" />
+              <path d="M -4 -12 A 2.5 2.5 0 0 1 -1 -14" fill="none" stroke="#dcfce7" stroke-width="1.2" stroke-linecap="round" />
+            </g>
+            <text x="144" y="873" text-anchor="middle" font-size="13" font-weight="700" class="gas-pill-text">逸出水体</text>
+            <text x="144" y="892" text-anchor="middle" font-size="11.5" font-weight="500" class="gas-pill-text">（气态脱氮）</text>
+          </g>
+
+          <!-- Zone 3 Nodes (RIGHT to LEFT) -->
+          <!-- Node R1: NO3- (+5) -->
+          <g class="interactive-item" data-id="node-red-no3" tabindex="0">
+            <rect x="1344" y="830" width="172" height="96" rx="14" fill="none" class="selection-ring sel-red" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1348" y="834" width="164" height="88" rx="11" class="node-box node-red-1" stroke-width="2.1" />
+            <text x="1430" y="876" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NO</tspan><tspan dy="5" font-size="15">3</tspan><tspan dy="-14" dx="-1" font-size="16">−</tspan>
+            </text>
+            <text x="1430" y="902" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">硝酸根</text>
+            <g transform="translate(1502, 834)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-red-5" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+5</text>
+            </g>
+          </g>
+
+          <!-- Node R2: NO2- (+3) -->
+          <g class="interactive-item" data-id="node-red-no2" tabindex="0">
+            <rect x="1060" y="830" width="160" height="96" rx="14" fill="none" class="selection-ring sel-red" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="1064" y="834" width="152" height="88" rx="11" class="node-box node-red-2" stroke-width="2.1" />
+            <text x="1140" y="876" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>NO</tspan><tspan dy="5" font-size="15">2</tspan><tspan dy="-14" dx="-1" font-size="16">−</tspan>
+            </text>
+            <text x="1140" y="902" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">亚硝酸根</text>
+            <g transform="translate(1206, 834)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-red-3" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+3</text>
+            </g>
+          </g>
+
+          <!-- Node R3: NO (+2) -->
+          <g class="interactive-item" data-id="node-red-no" tabindex="0">
+            <rect x="800" y="830" width="160" height="96" rx="14" fill="none" class="selection-ring sel-red" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="804" y="834" width="152" height="88" rx="11" class="node-box node-red-3" stroke-width="2.1" />
+            <text x="880" y="876" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">NO</text>
+            <text x="880" y="902" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">一氧化氮</text>
+            <g transform="translate(946, 834)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-red-2" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+2</text>
+            </g>
+          </g>
+
+          <!-- Node R4: N2O (+1) -->
+          <g class="interactive-item" data-id="node-red-n2o" tabindex="0">
+            <rect x="540" y="830" width="160" height="96" rx="14" fill="none" class="selection-ring sel-red" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="544" y="834" width="152" height="88" rx="11" class="node-box node-red-4" stroke-width="2.1" />
+            <text x="620" y="876" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>N</tspan><tspan dy="5" font-size="15">2</tspan><tspan dy="-5">O</tspan>
+            </text>
+            <text x="620" y="902" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">一氧化二氮</text>
+            <g transform="translate(686, 834)" filter="url(#badge-shadow)">
+              <rect x="-23" y="-13" width="46" height="26" rx="13" class="val-red-1" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">+1</text>
+            </g>
+          </g>
+
+          <!-- Node R5: N2 (0) -->
+          <g class="interactive-item" data-id="node-red-n2" tabindex="0">
+            <rect x="260" y="830" width="160" height="96" rx="14" fill="none" class="selection-ring sel-red" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="264" y="834" width="152" height="88" rx="11" class="node-box node-red-5" stroke-width="2.1" />
+            <text x="340" y="876" text-anchor="middle" font-size="25" font-weight="700" class="node-formula">
+              <tspan>N</tspan><tspan dy="5" font-size="15">2</tspan>
+            </text>
+            <text x="340" y="902" text-anchor="middle" font-size="12.5" font-weight="500" class="node-subname">氮气</text>
+            <g transform="translate(406, 834)" filter="url(#badge-shadow)">
+              <rect x="-21" y="-13" width="42" height="26" rx="13" class="val-red-0" stroke-width="1.5" />
+              <text x="0" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" class="val-text">0</text>
+            </g>
+          </g>
+
+          <!-- Dedicated Curly Brace Underneath All 5 Reduction Steps -->
+          <g class="interactive-item" data-id="bracket-denitrifying" tabindex="0">
+            <path d="M 274 938
+                     C 274 954, 290 958, 316 958
+                     L 854 958
+                     C 876 958, 886 964, 888 976
+                     C 890 964, 900 958, 922 958
+                     L 1460 958
+                     C 1486 958, 1502 954, 1502 938"
+                  fill="none" class="brace-red" stroke-width="2.2" stroke-linecap="round" />
+            <rect x="598" y="986" width="580" height="36" rx="18" class="brace-red-bg node-box" stroke-width="1.5" />
+            <text x="888" y="1009" text-anchor="middle" font-size="14" font-weight="700" class="brace-red-text">
+              反硝化细菌（缺氧 / 厌氧环境 · 需有机碳作电子供体 · 异化型硝酸盐还原）
+            </text>
+          </g>
+        </g>
+
+        <!-- =========================================================
+             INTER-ZONE VERTICAL BRIDGES (ZERO CROSSINGS, DRAWN ON TOP)
+             ========================================================= -->
+
+        <!-- Bridges between Zone 1 (Assimilation) and Zone 2 (Oxidation) -->
+        <g class="zone-group bridge-assim-ox">
+          <!-- Outlet A (Closed Loop): Zone 1 各类含氮有机物 (130, 298) -> DOWN -> Zone 2 蛋白质 (130, 496) -->
+          <g class="interactive-item" data-id="bridge-loop" tabindex="0">
+            <line x1="130" y1="298" x2="130" y2="486" stroke="#fb923c" stroke-width="2.8" marker-end="url(#ah-loop)" />
+            <rect x="28" y="384" width="292" height="30" rx="15" class="pill-loop-bg node-box" stroke-width="1.4" />
+            <text x="174" y="403.5" text-anchor="middle" font-size="11.5" font-weight="700" class="pill-loop-text">
+              枯叶 / 死藻 / 菌体衰老 / 鱼虾排泄（闭环回流）
+            </text>
+          </g>
+
+          <!-- PRIORITY ENTRY: Zone 2 NH4+ (640, 496) -> UP -> Zone 1 胞内 NH4+ (640, 298) -->
+          <g class="interactive-item" data-id="bridge-nh4-direct" tabindex="0">
+            <line x1="640" y1="496" x2="640" y2="308" class="arrow-as-priority arrow-priority-marker" stroke-width="3.4" marker-end="url(#ah-priority)" />
+            <rect x="498" y="384" width="284" height="30" rx="15" class="pill-priority-bg node-box" stroke-width="1.6" />
+            <text x="640" y="403.5" text-anchor="middle" font-size="12" font-weight="700" class="pill-priority-text">
+              直接吸收（优先 · 低能耗，无需还原）
+            </text>
+          </g>
+
+          <!-- Optional Subtle Dashed Entry: Zone 2 NO2- (1140, 496) -> UP -> Zone 1 NO2- (1140, 298) -->
+          <g class="interactive-item" data-id="bridge-no2-direct" tabindex="0">
+            <line x1="1140" y1="496" x2="1140" y2="308" class="arrow-as-dashed arrow-as-marker" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah-as)" />
+            <rect x="1078" y="385" width="124" height="28" rx="14" class="pill-as-bg node-box" stroke-width="1.2" />
+            <text x="1140" y="403" text-anchor="middle" font-size="11.5" font-weight="600" class="pill-as-text">微量直接吸收</text>
+          </g>
+
+          <!-- Nitrate Uptake Entry: Zone 2 NO3- (1430, 496) -> UP -> Zone 1 NO3- (1430, 298) -->
+          <g class="interactive-item" data-id="bridge-no3-uptake" tabindex="0">
+            <line x1="1430" y1="496" x2="1430" y2="308" class="arrow-as arrow-as-marker" stroke-width="2.8" marker-end="url(#ah-as)" />
+            <rect x="1340" y="384" width="180" height="30" rx="15" class="pill-as-bg node-box" stroke-width="1.4" />
+            <text x="1430" y="403.5" text-anchor="middle" font-size="12" font-weight="700" class="pill-as-text">
+              主动吸收（水草 / 藻 / 菌）
+            </text>
+          </g>
+        </g>
+
+        <!-- Bridge between Zone 2 (Oxidation) and Zone 3 (Reduction) -->
+        <g class="zone-group bridge-ox-red">
+          <!-- Straight DOWN: Zone 2 NO3- (1430, 584) -> Zone 3 NO3- (1430, 834) -->
+          <g class="interactive-item" data-id="bridge-anaerobic" tabindex="0">
+            <line x1="1430" y1="584" x2="1430" y2="824" class="arrow-red arrow-red-marker" stroke-width="3" stroke-dasharray="8 4" marker-end="url(#ah-red)" />
+            <rect x="1294" y="736" width="272" height="30" rx="15" class="pill-red-bg node-box" stroke-width="1.5" />
+            <text x="1430" y="755.5" text-anchor="middle" font-size="12" font-weight="700" class="pill-red-text">
+              进入厌氧区（底砂深层 / 滤材内部）
+            </text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Interactive Biochemical & Aquarium Ecology Inspector Panel -->
+  <section id="detail-panel"
+           class="w-full max-w-[1640px] mt-3 rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4 transition-colors duration-200"
+           style="background-color: #0f1520; border-color: #1e293b;">
+    <div id="detail-header-border" class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b" style="border-color: #1e293b;">
+      <div class="flex items-center gap-2.5">
+        <span id="detail-phase-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          交互检视面板
+        </span>
+        <h2 id="detail-title" class="text-sm sm:text-base font-bold">
+          点击或悬停图中任意节点、箭头或菌群，查看标准生化反应式与鱼缸生态要点
+        </h2>
+      </div>
+      <span id="detail-pin-status" class="text-xs opacity-65">点击可锁定当前节点，再次点击取消锁定</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs sm:text-sm">
+      <div class="md:col-span-4 rounded-lg p-2.5 border detail-card" style="background-color: #131b29; border-color: #1e293b;">
+        <div class="text-[11px] uppercase tracking-wider opacity-65 mb-1">标准反应式 / 关键酶系</div>
+        <div id="detail-equation" class="font-mono font-semibold leading-relaxed text-emerald-300">
+          NO<sub>3</sub><sup>−</sup> (+5) ──NR──▶ NO<sub>2</sub><sup>−</sup> (+3) ──NiR──▶ NH<sub>4</sub><sup>+</sup> (-3) ──GS-GOGAT──▶ 氨基酸
+        </div>
+      </div>
+
+      <div class="md:col-span-3 rounded-lg p-2.5 border detail-card" style="background-color: #131b29; border-color: #1e293b;">
+        <div class="text-[11px] uppercase tracking-wider opacity-65 mb-1">价态变化与能量 / 电子来源</div>
+        <div id="detail-valence" class="font-semibold leading-relaxed">
+          同化合成留存有机氮 (-3)；反硝化异化还原释放 N<sub>2</sub> (0)
+        </div>
+      </div>
+
+      <div class="md:col-span-5 rounded-lg p-2.5 border detail-card" style="background-color: #131b29; border-color: #1e293b;">
+        <div class="text-[11px] uppercase tracking-wider opacity-65 mb-1">鱼缸生态实战解析</div>
+        <div id="detail-ecology" class="leading-relaxed opacity-90">
+          水草、藻类与异养菌优先吸收低能耗的 NH<sub>4</sub><sup>+</sup>；若水体 NH<sub>4</sub><sup>+</sup> 过量易诱发爆藻。通过修剪水草、刮藻或换水才能真正将同化态氮移出鱼缸。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast"
+       role="status"
+       aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-md">
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * Biochemical & Aquarium Ecology Knowledge Base
+     * =========================================================================
+     */
+    const DETAILS = {
+      // --- ZONE 1: ASSIMILATION ---
+      'node-as-no3': {
+        phase: '同化部分 · 硝酸盐吸收',
+        type: 'as',
+        title: 'NO₃⁻（硝酸盐主动吸收）— 水草与藻类的常规氮库',
+        equation: 'NO<sub>3</sub><sup>−</sup> + NAD(P)H + H<sup>+</sup> ──NR──▶ NO<sub>2</sub><sup>−</sup> + NAD(P)<sup>+</sup> + H<sub>2</sub>O',
+        valence: 'N: +5 → +3（需消耗光合或呼吸产生的还原力 NAD(P)H）',
+        ecology: '硝化系统成熟后鱼缸中主要积累 NO₃⁻。水草和藻类可通过根系/叶片主动吸收 NO₃⁻，但必须先耗能将其逐步还原为 NH₄⁺ 才能合成氨基酸。'
+      },
+      'arrow-nr': {
+        phase: '同化部分 · 胞质还原',
+        type: 'as',
+        title: '硝酸还原酶 (NR) — 同化型硝酸盐还原限速酶',
+        equation: 'NO<sub>3</sub><sup>−</sup> + 2H<sup>+</sup> + 2e<sup>−</sup> ──NR (含钼辅因子)──▶ NO<sub>2</sub><sup>−</sup> + H<sub>2</sub>O',
+        valence: 'N: +5 → +3（获得 2e⁻，消耗 NAD(P)H）',
+        ecology: '位于细胞质中，受光照与 NO₃⁻ 浓度诱导激活；当水体中存在充足 NH₄⁺ 时，生物常会抑制 NR 表达以节省能量。'
+      },
+      'node-as-no2': {
+        phase: '同化部分 · 胞内中间体',
+        type: 'as',
+        title: 'NO₂⁻（胞内亚硝酸盐）— 迅速转入叶绿体/质体',
+        equation: 'NO<sub>2</sub><sup>−</sup> + 6Fd<sub>red</sub> + 8H<sup>+</sup> ──NiR──▶ NH<sub>4</sub><sup>+</sup> + 6Fd<sub>ox</sub> + 2H<sub>2</sub>O',
+        valence: 'N: +3 → -3（一次获得 6e⁻，高耗能步骤）',
+        ecology: '亚硝酸盐对细胞有毒性，因此植物/藻类会迅速将其转运至叶绿体（或质体）中，由亚硝酸还原酶一步彻底还原为 NH₄⁺，不在胞内积累。'
+      },
+      'arrow-nir-as': {
+        phase: '同化部分 · 质体/叶绿体还原',
+        type: 'as',
+        title: '亚硝酸还原酶 (NiR) — 依赖光反应铁氧还蛋白 (Fd_red)',
+        equation: 'NO<sub>2</sub><sup>−</sup> + 6e<sup>−</sup> (Fd<sub>red</sub>) + 8H<sup>+</sup> ──NiR──▶ NH<sub>4</sub><sup>+</sup> + 2H<sub>2</sub>O',
+        valence: 'N: +3 → -3（共得 6e⁻，直接偶联光合光反应）',
+        ecology: '光照越充足，水草与藻类叶绿体产生的还原态铁氧还蛋白 (Fd_red) 越多，同化吸收硝酸盐的速度就越快。'
+      },
+      'node-as-nh4': {
+        phase: '同化部分 · 氮素汇合枢纽',
+        type: 'as',
+        title: '胞内 NH₄⁺（铵根汇合池）— 有机氮合成的直接原料',
+        equation: 'NH<sub>4</sub><sup>+</sup> + 谷氨酸 + ATP ──GS──▶ 谷氨酰胺 + ADP + Pi',
+        valence: 'N: -3（无需任何氧化还原耗能即可进入碳骨架）',
+        ecology: '无论来自水体直接吸收还是由 NO₃⁻ 还原而来，所有无机氮最终都汇集为胞内 NH₄⁺。鱼缸中 NH₄⁺ 过剩时，藻类无需耗能还原即可疯狂增殖，极易爆藻。'
+      },
+      'arrow-gs-gogat': {
+        phase: '同化部分 · 碳氮偶联',
+        type: 'as',
+        title: 'GS-GOGAT 途径（谷氨酰胺合成酶 - 谷氨酸合酶循环）',
+        equation: 'NH<sub>4</sub><sup>+</sup> + α-酮戊二酸 (α-KG) + ATP + Fd<sub>red</sub>/NAD(P)H → 谷氨酸',
+        valence: 'N: -3 保持不变（无机氮转化为有机氨基氮）',
+        ecology: '将无机 NH₄⁺ 固定到三羧酸循环提供的碳骨架 (α-KG) 上。对异养菌而言，向鱼缸添加有机碳源（如伏特加/醋酸/碳源球）会大幅提供 α-KG 与 ATP，强力驱动异养菌抢夺氮磷。'
+      },
+      'node-as-aa': {
+        phase: '同化部分 · 基础有机氮',
+        type: 'as',
+        title: '氨基酸（谷氨酰胺 / 谷氨酸等）— 生物合成基石',
+        equation: '谷氨酸 + 酮酸 ──转氨酶──▶ 其他各类氨基酸',
+        valence: 'N: -3（α-氨基氮）',
+        ecology: '谷氨酰胺与谷氨酸作为细胞内的“氨基供体”，通过转氨基作用合成全部 20 种蛋白质氨基酸及嘌呤/嘧啶碱基前体。'
+      },
+      'arrow-biosynth': {
+        phase: '同化部分 · 大分子组装',
+        type: 'as',
+        title: '生物合成与转氨基作用',
+        equation: '氨基酸 / 核苷酸 / 卟啉前体 → 蛋白质 · 核酸 · 叶绿素 · 菌体',
+        valence: 'N: 主要 -3（稳态有机氮）',
+        ecology: '将小分子氨基酸进一步组装为水草新叶、藻类细胞或异养菌菌体生物量，实现氮素在生物体内的固定。'
+      },
+      'node-as-org': {
+        phase: '同化部分 · 生物量终点',
+        type: 'as',
+        title: '各类含氮有机物（蛋白质 · 核酸 · 叶绿素 · 菌体生物量）',
+        equation: '生物同化氮 = 水草增量 + 藻类增量 + 异养菌生物量',
+        valence: 'N: 主要 -3',
+        ecology: '氮素此时只是“转移”到了生物体内而非离开鱼缸：若不物理移出，枯叶、死藻或衰老菌体分解后会重新释放回水体。'
+      },
+      'outlet-export': {
+        phase: '鱼缸管理 · 物理脱氮出口',
+        type: 'as',
+        title: '修剪水草 / 刮藻 / 换水（真正将同化氮移出系统）',
+        equation: '物理移出生物量 → 鱼缸总氮 (TN) 净减少',
+        valence: '有机氮 (主要 -3) 脱离水体循环',
+        ecology: '水草缸与海缸藻缸的核心脱氮逻辑：让植物/藻类把水体中的 NO₃⁻ 和 NH₄⁺ 变成生物量，再通过定期修剪、收割藻类或蛋分打出菌膜，完成彻底的营养盐输出。'
+      },
+      'bridge-loop': {
+        phase: '闭环回流 · 有机氮再矿化',
+        type: 'ox',
+        title: '枯叶 / 死藻 / 菌体衰老 / 鱼虾排泄（闭环回流）',
+        equation: '生物体有机氮 → 腐殖碎屑 / 蛋白质 → 重新进入氨化链',
+        valence: 'N: 主要 -3',
+        ecology: '如果鱼缸中烂叶、死藻不及时清理，其中的有机氮会被腐生菌迅速氨化回 NH₄⁺，造成二次氨峰与爆藻恶性循环。'
+      },
+      'bridge-nh4-direct': {
+        phase: '同化优先通道 · 低能耗',
+        type: 'as',
+        title: 'NH₄⁺ 直接吸收（水草 / 藻类 / 异养菌最优先选择）',
+        equation: '水体 NH<sub>4</sub><sup>+</sup> ──AMT 转运蛋白──▶ 胞内 NH<sub>4</sub><sup>+</sup>（无需还原）',
+        valence: 'N: -3 → -3（零还原耗能）',
+        ecology: '相比吸收 NO₃⁻ 需要消耗 8 个电子还原，直接吸收 NH₄⁺ 省能极多。因此水草与藻类都会优先抢食 NH₄⁺；开缸初期硝化未健全时，NH₄⁺ 略微偏高就会迅速引发藻类爆发。'
+      },
+      'bridge-no2-direct': {
+        phase: '同化辅助通道',
+        type: 'as',
+        title: 'NO₂⁻ 微量直接吸收',
+        equation: '水体 NO<sub>2</sub><sup>−</sup> ──▶ 胞内 NO<sub>2</sub><sup>−</sup> ──NiR──▶ 胞内 NH<sub>4</sub><sup>+</sup>',
+        valence: 'N: +3 → -3',
+        ecology: '水生植物与藻类也能微量吸收水体中的 NO₂⁻，但正常成熟鱼缸中 NO₂⁻ 浓度应接近 0，高浓度 NO₂⁻ 对鱼虾具有强烈毒性。'
+      },
+      'bridge-no3-uptake': {
+        phase: '同化主通道 · 硝酸盐利用',
+        type: 'as',
+        title: 'NO₃⁻ 主动吸收（水草 / 藻类 / 异养菌）',
+        equation: '水体 NO<sub>3</sub><sup>−</sup> ──NRT 转运蛋白 + ATP──▶ 胞内 NO<sub>3</sub><sup>−</sup>',
+        valence: 'N: +5（跨膜主动转运）',
+        ecology: '成熟鱼缸中硝化菌把 NH₄⁺ 转化为 NO₃⁻ 后，水草缸与藻缸主要靠这条通道持续消耗 NO₃⁻，降低换水频率。'
+      },
+
+      // --- ZONE 2: OXIDATION ---
+      'node-ox-protein': {
+        phase: '氧化部分 · 氨化起点',
+        type: 'ox',
+        title: '蛋白质（残饵 / 粪便 / 有机氮）',
+        equation: '蛋白质 + n H<sub>2</sub>O ──蛋白酶/肽酶──▶ 多肽 → 氨基酸',
+        valence: 'N: 主要 -3',
+        ecology: '鱼缸氮循环的源头输入。控制喂食量、及时吸除粪便残饵，能从源头大幅减轻后续硝化与除藻压力。'
+      },
+      'node-ox-aa': {
+        phase: '氧化部分 · 氨化作用',
+        type: 'ox',
+        title: '氨基酸 — 腐生菌呼吸脱氨基底物',
+        equation: 'R-CH(NH<sub>2</sub>)-COOH + ½ O<sub>2</sub> + H<sup>+</sup> → R-CO-COOH + NH<sub>4</sub><sup>+</sup> + 能量',
+        valence: 'N: -3 → -3（碳链氧化释能）',
+        ecology: '腐生异养菌分解氨基酸获取能量，并将多余的氨基以剧毒的氨/铵 (NH₃/NH₄⁺) 形式排入水体。'
+      },
+      'node-ox-nh4': {
+        phase: '氧化部分 · 硝化起点',
+        type: 'ox',
+        title: 'NH₄⁺（铵根离子）— 亚硝酸菌起始底物',
+        equation: 'NH<sub>4</sub><sup>+</sup> + O<sub>2</sub> + H<sup>+</sup> + 2e<sup>−</sup> ──AMO──▶ NH<sub>2</sub>OH + H<sub>2</sub>O',
+        valence: 'N: -3 → -1（失去 2e⁻）',
+        ecology: '在碱性或高温鱼缸中，NH₄⁺ 会更多转化为剧毒分子氨 (NH₃)。亚硝酸菌与水草/藻类会共同竞争消耗 NH₄⁺。'
+      },
+      'node-ox-nh2oh': {
+        phase: '氧化部分 · 不可跳过中间体',
+        type: 'ox',
+        title: 'NH₂OH（羟胺）— 氨氧化关键中间体',
+        equation: 'NH<sub>2</sub>OH + O<sub>2</sub> ──HAO──▶ NO<sub>2</sub><sup>−</sup> + H<sup>+</sup> + H<sub>2</sub>O',
+        valence: 'N: -1 → +3（失去 4e⁻）',
+        ecology: '亚硝酸菌胞内产生的瞬态中间体，由羟胺氧化还原酶 (HAO) 迅速氧化为 NO₂⁻ 并提供电子维持 AMO 运行及合成 ATP。'
+      },
+      'node-ox-no2': {
+        phase: '氧化部分 · 亚硝化终点',
+        type: 'ox',
+        title: 'NO₂⁻（亚硝酸根）— 毒性中间产物',
+        equation: '2NO<sub>2</sub><sup>−</sup> + O<sub>2</sub> ──NXR──▶ 2NO<sub>3</sub><sup>−</sup> + 能量',
+        valence: 'N: +3 → +5（失去 2e⁻）',
+        ecology: '对鱼虾具强毒性（阻碍血红蛋白携氧）。新开缸时常先出现 NH₄⁺ 峰，随后出现 NO₂⁻ 峰，需待硝酸菌群成熟后才会归零。'
+      },
+      'node-ox-no3': {
+        phase: '氧化部分 · 硝化终产物',
+        type: 'ox',
+        title: 'NO₃⁻（硝酸根）— 三大去向的分岔口',
+        equation: '总硝化：NH<sub>4</sub><sup>+</sup> + 2O<sub>2</sub> → NO<sub>3</sub><sup>−</sup> + 2H<sup>+</sup> + H<sub>2</sub>O',
+        valence: 'N: +5（氧化最高价态）',
+        ecology: '硝化链终点。在鱼缸中 NO₃⁻ 有三条出路：① 向上被水草/藻/菌同化吸收；② 向下进入厌氧区反硝化脱氮；③ 通过换水直接稀释排出。'
+      },
+      'bracket-nitrosomonas': {
+        phase: '氧化部分 · 亚硝酸菌',
+        type: 'ox',
+        title: '亚硝酸菌 (Nitrosomonas 等) — 氨氧化细菌 (AOB)',
+        equation: '2NH<sub>4</sub><sup>+</sup> + 3O<sub>2</sub> → 2NO<sub>2</sub><sup>−</sup> + 4H<sup>+</sup> + 2H<sub>2</sub>O + 能量',
+        valence: 'N: -3 → -1 (NH₂OH) → +3 (NO₂⁻)',
+        ecology: '强好氧自养菌，需充足溶氧与滤材附着面积；硝化过程产酸 (H⁺)，长期不换水会导致鱼缸 pH 下降（跌酸）。'
+      },
+      'bracket-nitrobacter': {
+        phase: '氧化部分 · 硝酸菌',
+        type: 'ox',
+        title: '硝酸菌 (Nitrobacter 等) — 亚硝酸盐氧化细菌 (NOB)',
+        equation: '2NO<sub>2</sub><sup>−</sup> + O<sub>2</sub> → 2NO<sub>3</sub><sup>−</sup> + 能量',
+        valence: 'N: +3 (NO₂⁻) → +5 (NO₃⁻)',
+        ecology: '繁殖速度通常慢于亚硝酸菌，因此开缸养水时 NO₂⁻ 下降往往比 NH₄⁺ 更慢，需保持水流增氧与耐心等待。'
+      },
+
+      // --- ZONE 3: REDUCTION ---
+      'bridge-anaerobic': {
+        phase: '跨区转移 · 异化还原入口',
+        type: 'red',
+        title: '进入厌氧区（底砂深层 / 滤材内部）',
+        equation: 'NO<sub>3</sub><sup>−</sup> (好氧区) ──扩散──▶ NO<sub>3</sub><sup>−</sup> (缺氧/厌氧微区)',
+        valence: 'N: +5（作为呼吸链末端电子受体）',
+        ecology: '厚底砂深层、多孔陶瓷环/活石内部或专设厌氧反硝化器中溶氧极低，兼性厌氧菌会改用 NO₃⁻ 替代 O₂ 进行无氧呼吸。'
+      },
+      'node-red-no3': {
+        phase: '还原部分 · 反硝化第 1 步',
+        type: 'red',
+        title: 'NO₃⁻（硝酸根）— 异化型还原起点',
+        equation: 'NO<sub>3</sub><sup>−</sup> + 2H<sup>+</sup> + 2e<sup>−</sup> ──Nar──▶ NO<sub>2</sub><sup>−</sup> + H<sub>2</sub>O',
+        valence: 'N: +5 → +3（得到 2e⁻）',
+        ecology: '注意区分：顶层“同化型还原”把氮留在生物体内合成有机物；底层“异化型还原”只是借 NO₃⁻ 当电子受体呼吸产能，最终把氮变成气体排出。'
+      },
+      'node-red-no2': {
+        phase: '还原部分 · 反硝化第 2 步',
+        type: 'red',
+        title: 'NO₂⁻（亚硝酸根）— 产气还原关键步',
+        equation: 'NO<sub>2</sub><sup>−</sup> + 2H<sup>+</sup> + e<sup>−</sup> ──Nir──▶ NO + H<sub>2</sub>O',
+        valence: 'N: +3 → +2（得到 1e⁻）',
+        ecology: '若厌氧区碳源不足或水流过快带入氧气，反硝化可能在此受阻，反而导致有毒 NO₂⁻ 倒灌回主缸。'
+      },
+      'node-red-no': {
+        phase: '还原部分 · 反硝化第 3 步',
+        type: 'red',
+        title: 'NO（一氧化氮）— 瞬态中间体',
+        equation: '2NO + 2H<sup>+</sup> + 2e<sup>−</sup> ──Nor──▶ N<sub>2</sub>O + H<sub>2</sub>O',
+        valence: 'N: +2 → +1（每个 N 得 1e⁻）',
+        ecology: '由膜结合一氧化氮还原酶 (Nor) 迅速偶联还原，形成 N-N 键，避免 NO 毒害菌体。'
+      },
+      'node-red-n2o': {
+        phase: '还原部分 · 反硝化第 4 步',
+        type: 'red',
+        title: 'N₂O（一氧化二氮）— 温室气体中间体',
+        equation: 'N<sub>2</sub>O + 2H<sup>+</sup> + 2e<sup>−</sup> ──Nos──▶ N<sub>2</sub>↑ + H<sub>2</sub>O',
+        valence: 'N: +1 → 0（每个 N 得 1e⁻）',
+        ecology: '氧化亚氮还原酶 (Nos) 对氧气最敏感，严格厌氧环境才能确保彻底还原至无害的 N₂。'
+      },
+      'node-red-n2': {
+        phase: '还原部分 · 气态脱氮终点',
+        type: 'red',
+        title: 'N₂（氮气）— 彻底脱氮',
+        equation: '总反硝化：2NO<sub>3</sub><sup>−</sup> + 12H<sup>+</sup> + 10e<sup>−</sup> → N<sub>2</sub>↑ + 6H<sub>2</sub>O',
+        valence: 'N: 0（惰性分子氮）',
+        ecology: '彻底消除水体硝酸盐，同时消耗 H⁺（产生碱度），部分抵消硝化作用带来的 pH 下降。'
+      },
+      'outlet-gas': {
+        phase: '鱼缸管理 · 气态脱氮出口',
+        type: 'red',
+        title: '逸出水体（气态脱氮）',
+        equation: 'N<sub>2</sub> (溶解态) → N<sub>2</sub>↑ (逸散至空气)',
+        valence: 'N: 0',
+        ecology: '在厚底砂缸或海缸柏林/厚沙系统中，有时能看到底砂冒出细小无味气泡，正是反硝化释放的氮气。'
+      },
+      'bracket-denitrifying': {
+        phase: '还原部分 · 反硝化菌群',
+        type: 'red',
+        title: '反硝化细菌（缺氧/厌氧 · 需有机碳源）',
+        equation: 'NO<sub>3</sub><sup>−</sup> (+5) → NO<sub>2</sub><sup>−</sup> (+3) → NO (+2) → N<sub>2</sub>O (+1) → N<sub>2</sub> (0)',
+        valence: 'N: +5 → 0（共得 5e⁻/N）',
+        ecology: '与顶层“同化型还原”形成鲜明对比：反硝化菌不把氮素用来长肉，而是把 NO₃⁻ 当成“氧气替代品”来氧化有机碳源获取能量。'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * State & DOM Elements
+     * =========================================================================
+     */
+    const state = {
+      theme: 'dark',
+      focus: 'all',
+      showMolecules: true,
+      pinnedId: null
+    };
+
+    const svgEl = document.getElementById('flowchart-svg');
+    const bodyEl = document.body;
+    const toolbarBar = document.getElementById('toolbar-bar');
+    const filterRowBorder = document.getElementById('filter-row-border');
+    const canvasShell = document.getElementById('canvas-shell');
+    const detailPanel = document.getElementById('detail-panel');
+    const detailHeaderBorder = document.getElementById('detail-header-border');
+    const detailCards = document.querySelectorAll('.detail-card');
+
+    const btnTheme = document.getElementById('btn-theme');
+    const labelTheme = document.getElementById('label-theme');
+    const iconTheme = document.getElementById('icon-theme');
+    const btnMolecules = document.getElementById('btn-molecules');
+    const labelMolecules = document.getElementById('label-molecules');
+    const btnExportPng = document.getElementById('btn-export-png');
+    const btnExportSvg = document.getElementById('btn-export-svg');
+    const focusBtns = document.querySelectorAll('.focus-btn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+
+    function showToast(message, variant = 'info') {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastEl.textContent = message;
+      toastEl.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-md toast-visible';
+
+      if (variant === 'error') {
+        toastEl.style.backgroundColor = state.theme === 'dark' ? 'rgba(127, 29, 29, 0.94)' : 'rgba(254, 226, 226, 0.98)';
+        toastEl.style.borderColor = '#ef4444';
+        toastEl.style.color = state.theme === 'dark' ? '#fecaca' : '#991b1b';
+      } else {
+        toastEl.style.backgroundColor = state.theme === 'dark' ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.98)';
+        toastEl.style.borderColor = state.theme === 'dark' ? '#34d399' : '#059669';
+        toastEl.style.color = state.theme === 'dark' ? '#d1fae5' : '#065f46';
+      }
+
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2800);
+    }
+
+    function syncArrowMarkers() {
+      const isLight = state.theme === 'light';
+      svgEl.querySelectorAll('.arrow-as-marker').forEach(el =>
+        el.setAttribute('marker-end', isLight ? 'url(#ah-as-light)' : 'url(#ah-as)')
+      );
+      svgEl.querySelectorAll('.arrow-priority-marker').forEach(el =>
+        el.setAttribute('marker-end', isLight ? 'url(#ah-priority-light)' : 'url(#ah-priority)')
+      );
+      svgEl.querySelectorAll('.arrow-ox-marker').forEach(el =>
+        el.setAttribute('marker-end', isLight ? 'url(#ah-ox-light)' : 'url(#ah-ox)')
+      );
+      svgEl.querySelectorAll('.arrow-red-marker').forEach(el =>
+        el.setAttribute('marker-end', isLight ? 'url(#ah-red-light)' : 'url(#ah-red)')
+      );
+    }
+
+    function updateFocusButtons() {
+      const isDark = state.theme === 'dark';
+      focusBtns.forEach(btn => {
+        const key = btn.getAttribute('data-focus');
+        const active = state.focus === key;
+        if (active) {
+          if (key === 'assimilation') {
+            btn.style.backgroundColor = isDark ? '#064e3b' : '#d1fae5';
+            btn.style.borderColor = '#10b981';
+            btn.style.color = isDark ? '#a7f3d0' : '#065f46';
+          } else if (key === 'oxidation') {
+            btn.style.backgroundColor = isDark ? '#451a03' : '#fef3c7';
+            btn.style.borderColor = '#f59e0b';
+            btn.style.color = isDark ? '#fde68a' : '#92400e';
+          } else if (key === 'reduction') {
+            btn.style.backgroundColor = isDark ? '#083344' : '#e0f2fe';
+            btn.style.borderColor = '#06b6d4';
+            btn.style.color = isDark ? '#a5f3fc' : '#075985';
+          } else {
+            btn.style.backgroundColor = isDark ? '#1e293b' : '#0f172a';
+            btn.style.borderColor = isDark ? '#64748b' : '#0f172a';
+            btn.style.color = '#ffffff';
+          }
+        } else {
+          btn.style.backgroundColor = isDark ? '#131b29' : '#f8fafc';
+          btn.style.borderColor = isDark ? '#334155' : '#cbd5e1';
+          btn.style.color = isDark ? '#cbd5e1' : '#475569';
+        }
+      });
+    }
+
+    function applyFocus(focusKey) {
+      state.focus = focusKey;
+      svgEl.classList.remove('focus-assimilation', 'focus-oxidation', 'focus-reduction');
+      if (focusKey !== 'all') {
+        svgEl.classList.add('focus-' + focusKey);
+      }
+      updateFocusButtons();
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const isDark = theme === 'dark';
+
+      svgEl.classList.toggle('theme-dark', isDark);
+      svgEl.classList.toggle('theme-light', !isDark);
+      syncArrowMarkers();
+
+      bodyEl.classList.toggle('app-dark', isDark);
+      bodyEl.classList.toggle('app-light', !isDark);
+
+      const panelBg = isDark ? '#0f1520' : '#ffffff';
+      const panelBorder = isDark ? '#1e293b' : '#cbd5e1';
+      const cardBg = isDark ? '#131b29' : '#f8fafc';
+      const cardBorder = isDark ? '#1e293b' : '#e2e8f0';
+
+      toolbarBar.style.backgroundColor = panelBg;
+      toolbarBar.style.borderColor = panelBorder;
+      filterRowBorder.style.borderColor = cardBorder;
+
+      canvasShell.style.backgroundColor = isDark ? '#0d1117' : '#ffffff';
+      canvasShell.style.borderColor = panelBorder;
+
+      detailPanel.style.backgroundColor = panelBg;
+      detailPanel.style.borderColor = panelBorder;
+      detailHeaderBorder.style.borderColor = cardBorder;
+
+      detailCards.forEach(card => {
+        card.style.backgroundColor = cardBg;
+        card.style.borderColor = cardBorder;
+      });
+
+      const secStyle = isDark
+        ? { bg: '#182234', border: '#334155', color: '#e2e8f0' }
+        : { bg: '#f1f5f9', border: '#cbd5e1', color: '#0f172a' };
+
+      [btnTheme, btnMolecules].forEach(btn => {
+        btn.style.backgroundColor = secStyle.bg;
+        btn.style.borderColor = secStyle.border;
+        btn.style.color = secStyle.color;
+      });
+
+      if (isDark) {
+        labelTheme.textContent = '纯白论文风 (Light)';
+        iconTheme.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+      } else {
+        labelTheme.textContent = '深色学术风 (Dark)';
+        iconTheme.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+
+      updateFocusButtons();
+      renderDetail(state.pinnedId);
+    }
+
+    function renderDetail(itemId) {
+      const badgeEl = document.getElementById('detail-phase-badge');
+      const titleEl = document.getElementById('detail-title');
+      const eqEl = document.getElementById('detail-equation');
+      const valEl = document.getElementById('detail-valence');
+      const ecoEl = document.getElementById('detail-ecology');
+      const pinEl = document.getElementById('detail-pin-status');
+      const isDark = state.theme === 'dark';
+
+      if (!itemId || !DETAILS[itemId]) {
+        badgeEl.textContent = '交互检视面板';
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        titleEl.textContent = '点击或悬停图中任意节点、箭头或菌群，查看标准生化反应式与鱼缸生态要点';
+        eqEl.innerHTML = 'NO<sub>3</sub><sup>−</sup> (+5) ──NR──▶ NO<sub>2</sub><sup>−</sup> (+3) ──NiR──▶ NH<sub>4</sub><sup>+</sup> (-3) ──GS-GOGAT──▶ 氨基酸';
+        eqEl.style.color = isDark ? '#6ee7b7' : '#047857';
+        valEl.innerHTML = '同化合成留存有机氮 (-3)；反硝化异化还原释放 N<sub>2</sub> (0)';
+        ecoEl.innerHTML = '水草、藻类与异养菌优先吸收低能耗的 NH<sub>4</sub><sup>+</sup>；若水体 NH<sub>4</sub><sup>+</sup> 过量易诱发爆藻。通过修剪水草、刮藻或换水才能真正将同化态氮移出鱼缸。';
+        pinEl.textContent = '点击可锁定当前节点，再次点击取消锁定';
+        return;
+      }
+
+      const d = DETAILS[itemId];
+      badgeEl.textContent = d.phase;
+      if (d.type === 'as') {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        eqEl.style.color = isDark ? '#6ee7b7' : '#047857';
+      } else if (d.type === 'ox') {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        eqEl.style.color = isDark ? '#fcd34d' : '#b45309';
+      } else {
+        badgeEl.className = isDark
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-300';
+        eqEl.style.color = isDark ? '#67e8f9' : '#0369a1';
+      }
+
+      titleEl.textContent = d.title;
+      eqEl.innerHTML = d.equation;
+      valEl.innerHTML = d.valence;
+      ecoEl.innerHTML = d.ecology;
+      pinEl.textContent = state.pinnedId === itemId
+        ? '已锁定该节点（再次点击或点空白处取消锁定）'
+        : '点击可锁定当前节点';
+    }
+
+    /**
+     * Build self-contained standalone SVG matching active theme & focus
+     */
+    function buildStandaloneSvgString() {
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+      clone.setAttribute('width', '1640');
+      clone.setAttribute('height', '1060');
+
+      clone.querySelectorAll('.selection-ring').forEach(el => el.remove());
+      clone.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+
+      const origNodes = svgEl.querySelectorAll('*');
+      const cloneNodes = clone.querySelectorAll('*');
+      const styleProps = ['fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-width', 'opacity', 'display'];
+
+      for (let i = 0; i < origNodes.length && i < cloneNodes.length; i++) {
+        const orig = origNodes[i];
+        const target = cloneNodes[i];
+        const tag = orig.tagName.toLowerCase();
+        if (['style', 'defs', 'lineargradient', 'radialgradient', 'stop', 'pattern', 'filter', 'fedropshadow', 'marker'].includes(tag)) {
+          continue;
+        }
+        const computed = window.getComputedStyle(orig);
+        styleProps.forEach(prop => {
+          const val = computed.getPropertyValue(prop);
+          if (val && val !== 'none' && val !== 'auto' && val !== '') {
+            if ((prop === 'fill' || prop === 'stroke') && orig.getAttribute(prop) && orig.getAttribute(prop).startsWith('url(')) {
+              return;
+            }
+            if (prop === 'display' && val === 'none') {
+              target.setAttribute('display', 'none');
+            } else if (prop !== 'display') {
+              target.style.setProperty(prop, val);
+            }
+          }
+        });
+      }
+
+      const serializer = new XMLSerializer();
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+    }
+
+    function triggerDownload(url, filename) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportVectorSvg() {
+      try {
+        const svgString = buildStandaloneSvgString();
+        const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, '鱼缸氮循环全景原理流程图.svg');
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('已导出矢量文件：鱼缸氮循环全景原理流程图.svg');
+      } catch (err) {
+        console.error('SVG export failed:', err);
+        showToast('矢量 SVG 导出失败，请重试', 'error');
+      }
+    }
+
+    function exportHighResPng() {
+      try {
+        showToast('正在渲染 3× 超清 PNG (4920×3180)...');
+        const svgString = buildStandaloneSvgString();
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = 3;
+            const width = 1640;
+            const height = 1060;
+            const canvas = document.createElement('canvas');
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = state.theme === 'dark' ? '#0d1117' : '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            if (canvas.toBlob) {
+              canvas.toBlob(blob => {
+                if (!blob) {
+                  triggerDownload(canvas.toDataURL('image/png'), '鱼缸氮循环全景原理流程图.png');
+                  showToast('已导出 3× 高清图：鱼缸氮循环全景原理流程图.png');
+                  return;
+                }
+                const url = URL.createObjectURL(blob);
+                triggerDownload(url, '鱼缸氮循环全景原理流程图.png');
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('已导出 3× 高清图 (4920×3180)：鱼缸氮循环全景原理流程图.png');
+              }, 'image/png');
+            } else {
+              triggerDownload(canvas.toDataURL('image/png'), '鱼缸氮循环全景原理流程图.png');
+              showToast('已导出 3× 高清图：鱼缸氮循环全景原理流程图.png');
+            }
+          } catch (canvasErr) {
+            console.error('Canvas PNG render failed:', canvasErr);
+            showToast('PNG 渲染失败，建议先导出矢量 SVG', 'error');
+          }
+        };
+        img.onerror = () => {
+          showToast('SVG 转绘 PNG 失败，请改用矢量 SVG 导出', 'error');
+        };
+        img.src = svgDataUrl;
+      } catch (err) {
+        console.error('PNG export failed:', err);
+        showToast('PNG 导出异常，请重试', 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * Event Wiring
+     * =========================================================================
+     */
+    btnTheme.addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    btnMolecules.addEventListener('click', () => {
+      state.showMolecules = !state.showMolecules;
+      svgEl.classList.toggle('hide-molecules', !state.showMolecules);
+      labelMolecules.textContent = state.showMolecules ? '隐藏分子结构图' : '显示分子结构图';
+    });
+
+    focusBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyFocus(btn.getAttribute('data-focus'));
+      });
+    });
+
+    btnExportPng.addEventListener('click', exportHighResPng);
+    btnExportSvg.addEventListener('click', exportVectorSvg);
+
+    const interactiveItems = svgEl.querySelectorAll('.interactive-item');
+    interactiveItems.forEach(item => {
+      const id = item.getAttribute('data-id');
+
+      item.addEventListener('mouseenter', () => {
+        if (!state.pinnedId) renderDetail(id);
+      });
+
+      item.addEventListener('mouseleave', () => {
+        if (!state.pinnedId) renderDetail(null);
+      });
+
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.pinnedId === id) {
+          state.pinnedId = null;
+          item.classList.remove('is-selected');
+          renderDetail(null);
+        } else {
+          interactiveItems.forEach(el => el.classList.remove('is-selected'));
+          state.pinnedId = id;
+          item.classList.add('is-selected');
+          renderDetail(id);
+        }
+      });
+
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          item.click();
+        }
+      });
+    });
+
+    svgEl.addEventListener('click', () => {
+      if (state.pinnedId) {
+        state.pinnedId = null;
+        interactiveItems.forEach(el => el.classList.remove('is-selected'));
+        renderDetail(null);
+      }
+    });
+
+    // Initial render
+    applyTheme('dark');
+    applyFocus('all');
+  </script>
+</body>
+</html>

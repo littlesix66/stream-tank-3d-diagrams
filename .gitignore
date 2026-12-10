@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+*.tmp
+renders_nitrogen_ep01/
+renders_nitrogen_ep02/
+nitrogen-lecture-stage/audio/
+nitrogen-lecture-stage/output/
+.DS_Store
+Thumbs.db
